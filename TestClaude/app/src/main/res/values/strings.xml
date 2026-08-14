@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">TestClaude</string>
+
+    <!-- List screen -->
+    <string name="todo_list_title">To-do</string>
+    <string name="add_todo">Add to-do</string>
+    <string name="empty_list_title">Nothing to do yet</string>
+    <string name="empty_list_message">Tap + to add your first to-do.</string>
+    <string name="delete">Delete</string>
+    <string name="todo_deleted">To-do deleted</string>
+    <string name="undo">Undo</string>
+    <string name="toggle_done">Mark as done</string>
+
+    <!-- Details screen -->
+    <string name="new_todo_title">New to-do</string>
+    <string name="edit_todo_title">Edit to-do</string>
+    <string name="navigate_back">Back</string>
+    <string name="save">Save</string>
+    <string name="title_label">Title</string>
+    <string name="description_label">Description</string>
+    <string name="title_required">A title is required</string>
+
+    <!-- Discard dialog -->
+    <string name="discard_changes_title">Discard changes?</string>
+    <string name="discard_changes_message">Your edits to this to-do won\'t be saved.</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+</resources>

@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew :app:assembleDebug --console=plain)",
+      "Bash(./gradlew :app:testDebugUnitTest --console=plain)",
+      "Bash(./gradlew :app:assembleDebugAndroidTest --console=plain)",
+      "Bash(/Users/hasancobanoglu/Library/Android/sdk/platform-tools/adb devices *)",
+      "Bash(/Users/hasancobanoglu/Library/Android/sdk/emulator/emulator -list-avds)",
+      "Bash(/Users/hasancobanoglu/Library/Android/sdk/platform-tools/adb wait-for-device *)",
+      "Bash(./gradlew :app:connectedDebugAndroidTest --console=plain)",
+      "Bash(./gradlew :app:dependencies --configuration debugAndroidTestRuntimeClasspath --console=plain)"
+    ]
+  }
+}
