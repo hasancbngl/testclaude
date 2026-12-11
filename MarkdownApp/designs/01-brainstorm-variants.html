@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marky Design Directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ---------- page chrome ---------- */
+:root{
+  --page-bg:#ECEBE8; --page-ink:#1d1d1f; --page-muted:#6b6b70; --page-card:#fff; --page-rule:#d9d8d4;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --page-bg:#0d0d0f; --page-ink:#eceaf0; --page-muted:#8d8b94; --page-card:#17171a; --page-rule:#2a2a2e; color-scheme: dark; }
+}
+:root[data-theme="dark"]{ --page-bg:#0d0d0f; --page-ink:#eceaf0; --page-muted:#8d8b94; --page-card:#17171a; --page-rule:#2a2a2e; color-scheme: dark; }
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page-bg);color:var(--page-ink);font:15px/1.5 Inter,system-ui,sans-serif;padding:40px 16px 80px}
+.wrap{max-width:1560px;margin:0 auto}
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+header.top h1{font-size:28px;letter-spacing:-.02em}
+header.top p{color:var(--page-muted);max-width:720px;margin-top:6px}
+.theme-toggle{display:flex;border:1px solid var(--page-rule);border-radius:999px;padding:3px;background:var(--page-card)}
+.theme-toggle button{border:0;background:none;color:var(--page-muted);font:500 13px Inter;padding:6px 14px;border-radius:999px;cursor:pointer}
+.theme-toggle button.on{background:var(--page-ink);color:var(--page-bg)}
+section.variant{margin-bottom:72px}
+.v-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;margin-bottom:20px;border-top:1px solid var(--page-rule);padding-top:28px}
+.v-head .tag{font:600 12px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--page-muted)}
+.v-head h2{font-size:26px;letter-spacing:-.02em;margin:4px 0 6px}
+.v-head p{color:var(--page-muted);max-width:760px}
+.v-head ul{margin-top:10px;padding-left:18px;color:var(--page-muted);font-size:14px}
+.swatches{display:flex;gap:6px}
+.swatches span{width:30px;height:30px;border-radius:8px;border:1px solid var(--page-rule)}
+.row{display:flex;gap:28px;overflow-x:auto;padding:8px 4px 20px;scroll-snap-type:x mandatory}
+.cell{flex:0 0 auto;scroll-snap-align:start}
+.cell .cap{font:500 13px Inter;color:var(--page-muted);margin:0 0 10px 6px}
+@media (max-width:700px){.v-head{grid-template-columns:1fr}}
+
+/* ---------- phone frame ---------- */
+.phone{width:340px;height:724px;border-radius:46px;padding:9px;background:#0b0b0c;box-shadow:0 30px 60px -30px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.06) inset}
+.screen{position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+.status{height:40px;flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:6px 26px 0;font:600 13px Inter;color:var(--ink)}
+.status .dots{display:flex;gap:5px;align-items:center}
+.status .dots i{display:block;width:16px;height:9px;border-radius:2px;background:currentColor;opacity:.85}
+.status .dots i:first-child{width:12px;border-radius:6px}
+.homebar{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:118px;height:4px;border-radius:4px;background:var(--ink);opacity:.35;z-index:5}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.scroll{flex:1;overflow:hidden;position:relative}
+.ib{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--ink);background:none;border:0}
+
+/* keyboard (neutral placeholder) */
+.kb{flex:0 0 auto;background:var(--kbd);padding:8px 4px 26px;display:flex;flex-direction:column;gap:9px}
+.kb .r{display:flex;gap:5px;justify-content:center}
+.kb .r b{display:block;height:38px;flex:0 0 28px;border-radius:6px;background:var(--key);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.kb .r b.w{flex:0 0 44px}.kb .r b.sp{flex:0 0 160px}
+.caret{display:inline-block;width:2px;height:1.15em;vertical-align:text-bottom;background:var(--accent);margin-left:1px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* rendered markdown: shared structure */
+.md{word-wrap:break-word}
+.md .hm{display:none}
+.md ul,.md ol{list-style:none}
+.md li{position:relative}
+.md .cb{appearance:none;border:0;background:none;cursor:pointer;flex:0 0 auto;display:grid;place-items:center;color:inherit}
+.md .chk{display:flex;align-items:flex-start;gap:10px}
+.md .chk.done .t{text-decoration:line-through;opacity:.55}
+.md .cb svg{opacity:0}
+.md .chk.done .cb svg{opacity:1}
+.md pre{overflow:hidden;white-space:pre}
+.md a{color:inherit}
+.sheet{width:340px;border-radius:24px;background:var(--bg);color:var(--ink);padding:22px 22px 26px;box-shadow:0 30px 60px -36px rgba(0,0,0,.4)}
+.sheet .lbl{font:600 10.5px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px;display:flex;align-items:center;gap:8px}
+.sheet .lbl::after{content:"";flex:1;height:1px;background:var(--rule)}
+.sheet .lbl:first-child{margin-top:0}
+
+/* edit-mode raw text tokens */
+.raw{white-space:pre-wrap;word-break:break-word}
+
+/* =========================================================
+   VARIANT A — PAPER
+   ========================================================= */
+.v-paper{--bg:#F5F0E6;--surface:#FBF8F1;--ink:#211C17;--muted:#81766A;--rule:#E3DACA;--accent:#C2412D;--code-bg:#ECE4D4;--kbd:#D8D0C1;--key:#FBF8F1;--hl:#F7D9A8}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .v-paper{--bg:#1A1714;--surface:#221E1A;--ink:#EDE6DA;--muted:#9C9183;--rule:#39322B;--accent:#E8735B;--code-bg:#2A2520;--kbd:#2A2521;--key:#433B34;--hl:#6B4A22}}
+:root[data-theme="dark"] .v-paper{--bg:#1A1714;--surface:#221E1A;--ink:#EDE6DA;--muted:#9C9183;--rule:#39322B;--accent:#E8735B;--code-bg:#2A2520;--kbd:#2A2521;--key:#433B34;--hl:#6B4A22}
+.v-paper .screen,.v-paper .sheet{font-family:Inter,sans-serif}
+.v-paper .lhead{padding:8px 20px 14px;display:flex;align-items:flex-end;justify-content:space-between}
+.v-paper .lhead h3{font:500 38px/1 Newsreader,serif;letter-spacing:-.02em}
+.v-paper .lhead .acts{display:flex;gap:2px;margin-bottom:-4px}
+.v-paper .date{padding:0 20px;font:italic 15px Newsreader,serif;color:var(--muted);margin-top:-6px;margin-bottom:10px}
+.v-paper .sec{font:600 10.5px Inter;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);padding:14px 20px 6px}
+.v-paper .item{padding:13px 20px 14px;border-top:1px solid var(--rule);position:relative}
+.v-paper .item .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.v-paper .item h4{font:500 19px/1.25 Newsreader,serif;letter-spacing:-.01em}
+.v-paper .item time{font:italic 13px Newsreader,serif;color:var(--muted);white-space:nowrap}
+.v-paper .item p{font:14px/1.45 Newsreader,serif;color:var(--muted);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v-paper .item.pinned::before{content:"";position:absolute;left:0;top:16px;width:4px;height:18px;background:var(--accent)}
+.v-paper .fab{position:absolute;right:20px;bottom:34px;width:58px;height:58px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(0,0,0,.45)}
+.v-paper .nbar{display:flex;align-items:center;justify-content:space-between;padding:2px 10px}
+.v-paper .seg{display:flex;gap:16px;font:500 14px Inter;color:var(--muted)}
+.v-paper .seg span.on{color:var(--ink);box-shadow:0 2px 0 var(--accent)}
+.v-paper .ntitle{font:500 30px/1.15 Newsreader,serif;letter-spacing:-.02em;padding:10px 22px 2px}
+.v-paper .meta{font:italic 13px Newsreader,serif;color:var(--muted);padding:0 22px 10px}
+.v-paper .body{padding:4px 22px 20px}
+.v-paper .raw{font:14px/1.7 "JetBrains Mono",monospace}
+.v-paper .raw .m{color:var(--accent)}
+.v-paper .raw .h{font-weight:700}
+.v-paper .raw .c{background:var(--code-bg);border-radius:3px}
+.v-paper .raw .u{color:var(--muted)}
+.v-paper .tb{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:var(--surface);border-top:1px solid var(--rule)}
+.v-paper .tb span{width:34px;height:36px;display:grid;place-items:center;color:var(--ink);font:600 17px Newsreader,serif}
+.v-paper .tb span.it{font-style:italic;font-weight:500}
+.v-paper .tb svg.i{width:19px;height:19px}
+/* paper markdown */
+.v-paper .md{font:16.5px/1.6 Newsreader,serif}
+.v-paper .md h1{font:500 30px/1.15 Newsreader,serif;letter-spacing:-.02em;margin:.2em 0 .35em}
+.v-paper .md h2{font:500 22px/1.2 Newsreader,serif;margin:1.1em 0 .35em;letter-spacing:-.01em}
+.v-paper .md h3{font:600 11.5px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:1.2em 0 .4em}
+.v-paper .md p{margin:.4em 0}
+.v-paper .md code{font:13.5px "JetBrains Mono",monospace;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+.v-paper .md a{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.v-paper .md ul>li{padding-left:22px;margin:.2em 0}
+.v-paper .md ul>li::before{content:"–";position:absolute;left:2px;color:var(--accent)}
+.v-paper .md ol{counter-reset:n}
+.v-paper .md ol>li{padding-left:26px;margin:.2em 0;counter-increment:n}
+.v-paper .md ol>li::before{content:counter(n) ".";position:absolute;left:0;font-style:italic;color:var(--accent)}
+.v-paper .md li ul{margin-top:.15em}
+.v-paper .md .chk{margin:.35em 0}
+.v-paper .md .cb{width:19px;height:19px;border:1.5px solid var(--ink);border-radius:3px;margin-top:4px}
+.v-paper .md .chk.done .cb{background:var(--ink);color:var(--bg)}
+.v-paper .md .cb svg.i{width:14px;height:14px;stroke-width:3}
+.v-paper .md blockquote{position:relative;margin:1em 0;padding:4px 0 4px 34px;font-style:italic;font-size:19px;line-height:1.4}
+.v-paper .md blockquote::before{content:"\201C";position:absolute;left:0;top:-14px;font:500 56px Newsreader,serif;color:var(--accent)}
+.v-paper .md .codeblock{margin:1em 0;background:var(--code-bg);border-radius:6px;padding:12px 14px 13px}
+.v-paper .md .codeblock .lang{font:600 10px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.v-paper .md .codeblock .copy{display:none}
+.v-paper .md pre{font:12.5px/1.6 "JetBrains Mono",monospace}
+
+/* =========================================================
+   VARIANT B — MONO (terminal-native)
+   ========================================================= */
+.v-mono{--bg:#F1F1EC;--surface:#FFFFFF;--ink:#1B1D1A;--muted:#737870;--rule:#DCDED6;--accent:#3F7D0B;--accent2:#B45309;--code-bg:#E6E8E0;--kbd:#D6D8D1;--key:#FFFFFF;--hl:#D9F99D}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .v-mono{--bg:#0E100F;--surface:#161917;--ink:#D8DED4;--muted:#6E776B;--rule:#242925;--accent:#A3E635;--accent2:#F5A524;--code-bg:#1A1E1B;--kbd:#1B1E1C;--key:#2F3430;--hl:#3F5A12}}
+:root[data-theme="dark"] .v-mono{--bg:#0E100F;--surface:#161917;--ink:#D8DED4;--muted:#6E776B;--rule:#242925;--accent:#A3E635;--accent2:#F5A524;--code-bg:#1A1E1B;--kbd:#1B1E1C;--key:#2F3430;--hl:#3F5A12}
+.v-mono .screen,.v-mono .sheet{font-family:"JetBrains Mono",monospace}
+.v-mono .lhead{padding:10px 18px 8px;display:flex;justify-content:space-between;align-items:center}
+.v-mono .lhead h3{font:700 20px "JetBrains Mono",monospace;letter-spacing:-.02em}
+.v-mono .lhead h3 em{font-style:normal;color:var(--accent)}
+.v-mono .lhead h3 .caret{height:20px;width:9px;margin-left:3px;vertical-align:-3px}
+.v-mono .prompt{margin:4px 14px 10px;border:1px solid var(--rule);background:var(--surface);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.v-mono .prompt b{color:var(--accent);font-weight:700}
+.v-mono .sec{font-size:11px;color:var(--muted);padding:12px 18px 4px;display:flex;gap:8px}
+.v-mono .sec::after{content:"";flex:1;border-bottom:1px dashed var(--rule);transform:translateY(-5px)}
+.v-mono .item{padding:10px 18px;display:grid;grid-template-columns:16px 1fr auto;gap:2px 8px;align-items:baseline}
+.v-mono .item .pin{color:var(--accent2);font-size:12px}
+.v-mono .item h4{font:500 14.5px "JetBrains Mono",monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-mono .item time{font-size:11.5px;color:var(--muted)}
+.v-mono .item p{grid-column:2/4;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-mono .newbar{position:absolute;left:14px;right:14px;bottom:30px;height:52px;border-radius:10px;background:var(--accent);color:var(--bg);display:flex;align-items:center;justify-content:center;gap:8px;font:700 14px "JetBrains Mono",monospace}
+.v-mono .newbar svg.i{stroke-width:2.4;width:18px;height:18px}
+.v-mono .nbar{display:flex;align-items:center;justify-content:space-between;padding:2px 8px;border-bottom:1px solid var(--rule)}
+.v-mono .seg{display:flex;font-size:12px;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.v-mono .seg span{padding:5px 10px;color:var(--muted)}
+.v-mono .seg span.on{background:var(--ink);color:var(--bg)}
+.v-mono .ntitle{font:700 21px/1.3 "JetBrains Mono",monospace;padding:14px 18px 2px;letter-spacing:-.02em}
+.v-mono .meta{font-size:11px;color:var(--muted);padding:0 18px 10px}
+.v-mono .body{padding:2px 18px 20px}
+.v-mono .raw{font:13px/1.75 "JetBrains Mono",monospace;counter-reset:ln}
+.v-mono .raw .m{color:var(--accent2)}
+.v-mono .raw .h{color:var(--accent);font-weight:700}
+.v-mono .raw .c{color:var(--accent)}
+.v-mono .raw .u{color:var(--muted);text-decoration:underline}
+.v-mono .tb{display:flex;gap:6px;padding:7px 8px;background:var(--surface);border-top:1px solid var(--rule);overflow:hidden}
+.v-mono .tb span{flex:0 0 auto;min-width:34px;height:34px;padding:0 8px;border-radius:6px;background:var(--bg);border:1px solid var(--rule);display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;color:var(--ink)}
+/* mono markdown — syntax ghosts stay visible */
+.v-mono .md{font:14px/1.7 "JetBrains Mono",monospace}
+.v-mono .md .hm{display:inline;color:var(--muted);font-weight:400;margin-right:.5ch}
+.v-mono .md h1{font-size:21px;font-weight:700;line-height:1.3;margin:.3em 0 .4em;color:var(--accent)}
+.v-mono .md h2{font-size:17px;font-weight:700;margin:1.2em 0 .3em}
+.v-mono .md h3{font-size:14px;font-weight:700;margin:1.1em 0 .3em;color:var(--accent2)}
+.v-mono .md p{margin:.4em 0}
+.v-mono .md strong{color:var(--ink);font-weight:700}
+.v-mono .md em{font-style:italic;color:var(--ink)}
+.v-mono .md code{color:var(--accent);background:var(--code-bg);padding:1px 4px;border-radius:3px}
+.v-mono .md a{color:var(--accent);text-decoration:none;border-bottom:1px dashed currentColor}
+.v-mono .md ul>li{padding-left:2.2ch;margin:.1em 0}
+.v-mono .md ul>li::before{content:"-";position:absolute;left:0;color:var(--accent2)}
+.v-mono .md ol{counter-reset:n}
+.v-mono .md ol>li{padding-left:3ch;counter-increment:n;margin:.1em 0}
+.v-mono .md ol>li::before{content:counter(n) ".";position:absolute;left:0;color:var(--accent2)}
+.v-mono .md .chk{margin:.15em 0;gap:8px}
+.v-mono .md .cb{font:700 14px/1.7 "JetBrains Mono",monospace;color:var(--muted);padding:0}
+.v-mono .md .cb::before{content:"[ ]"}
+.v-mono .md .chk.done .cb::before{content:"[x]";color:var(--accent)}
+.v-mono .md .cb svg{display:none}
+.v-mono .md blockquote{margin:.9em 0;padding:2px 0 2px 14px;border-left:2px solid var(--accent);color:var(--muted)}
+.v-mono .md .codeblock{margin:.9em 0;background:var(--code-bg);border:1px solid var(--rule);border-radius:6px;padding:8px 12px 10px}
+.v-mono .md .codeblock .lang{font-size:11px;color:var(--muted);margin-bottom:4px}
+.v-mono .md .codeblock .lang::before{content:"```"}
+.v-mono .md .codeblock .copy{display:none}
+.v-mono .md pre{font-size:12.5px;line-height:1.6;color:var(--ink)}
+
+/* =========================================================
+   VARIANT C — SOFT (friendly, card-based)
+   ========================================================= */
+.v-soft{--bg:#F5F4FA;--surface:#FFFFFF;--ink:#1C1B29;--muted:#6C6981;--rule:#E8E6F2;--accent:#5B4BDB;--accent-soft:#ECE9FF;--code-bg:#1E1D2B;--code-ink:#E6E4F5;--kbd:#D3D2DB;--key:#FFFFFF;--t1:#FFF0D4;--t2:#DFF5EA;--hl:#FFE58F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .v-soft{--bg:#12111A;--surface:#1D1C28;--ink:#EDEBF8;--muted:#9C99B2;--rule:#2B2939;--accent:#A196FF;--accent-soft:#2C2848;--code-bg:#0B0A12;--code-ink:#E6E4F5;--kbd:#1C1B25;--key:#3A3848;--t1:#3A2F1A;--t2:#173328;--hl:#6B5A12}}
+:root[data-theme="dark"] .v-soft{--bg:#12111A;--surface:#1D1C28;--ink:#EDEBF8;--muted:#9C99B2;--rule:#2B2939;--accent:#A196FF;--accent-soft:#2C2848;--code-bg:#0B0A12;--code-ink:#E6E4F5;--kbd:#1C1B25;--key:#3A3848;--t1:#3A2F1A;--t2:#173328;--hl:#6B5A12}
+.v-soft .screen,.v-soft .sheet{font-family:Manrope,sans-serif}
+.v-soft .lhead{padding:6px 18px 0;display:flex;justify-content:flex-end}
+.v-soft .big{font:800 34px/1.1 Manrope,sans-serif;letter-spacing:-.03em;padding:2px 20px 12px}
+.v-soft .search{margin:0 16px 14px;height:44px;border-radius:14px;background:var(--surface);display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--muted);font-size:15px;box-shadow:0 1px 2px rgba(20,16,60,.06)}
+.v-soft .search svg.i{width:19px;height:19px}
+.v-soft .sec{font:700 13px Manrope;color:var(--muted);padding:4px 20px 8px}
+.v-soft .pins{display:flex;gap:10px;padding:0 16px 16px;overflow:hidden}
+.v-soft .pcard{flex:0 0 142px;height:118px;border-radius:20px;padding:13px 14px;display:flex;flex-direction:column;position:relative}
+.v-soft .pcard:nth-child(1){background:var(--t1)}.v-soft .pcard:nth-child(2){background:var(--t2)}
+.v-soft .pcard h4{font:700 15px/1.25 Manrope;padding-right:16px}
+.v-soft .pcard p{font-size:12px;line-height:1.4;color:var(--muted);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v-soft .pcard time{margin-top:auto;font:600 11px Manrope;color:var(--muted)}
+.v-soft .pcard svg.i{position:absolute;top:12px;right:11px;width:16px;height:16px;color:var(--ink);opacity:.6}
+.v-soft .list{padding:0 16px;display:flex;flex-direction:column;gap:8px}
+.v-soft .item{background:var(--surface);border-radius:18px;padding:13px 15px;box-shadow:0 1px 2px rgba(20,16,60,.05)}
+.v-soft .item .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.v-soft .item h4{font:700 15.5px Manrope}
+.v-soft .item time{font:600 11px Manrope;color:var(--muted);background:var(--bg);padding:3px 8px;border-radius:999px;white-space:nowrap}
+.v-soft .item p{font-size:13px;line-height:1.45;color:var(--muted);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v-soft .fab{position:absolute;right:18px;bottom:32px;height:56px;border-radius:18px;padding:0 20px 0 16px;background:var(--accent);color:#fff;display:flex;align-items:center;gap:8px;font:700 15px Manrope;box-shadow:0 12px 24px -10px var(--accent)}
+.v-soft .nbar{display:flex;align-items:center;justify-content:space-between;padding:2px 10px}
+.v-soft .seg{display:flex;background:var(--rule);border-radius:12px;padding:3px;font:700 13px Manrope}
+.v-soft .seg span{padding:6px 12px;border-radius:9px;color:var(--muted);display:flex;gap:5px;align-items:center}
+.v-soft .seg span.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.v-soft .seg svg.i{width:15px;height:15px;stroke-width:2.2}
+.v-soft .ntitle{font:800 27px/1.2 Manrope;letter-spacing:-.03em;padding:10px 20px 2px}
+.v-soft .meta{font:600 12px Manrope;color:var(--muted);padding:0 20px 10px;display:flex;gap:6px;align-items:center}
+.v-soft .meta .chip{background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:999px;display:inline-flex;gap:4px;align-items:center}
+.v-soft .meta .chip svg.i{width:12px;height:12px;stroke-width:2.4}
+.v-soft .body{padding:2px 20px 20px}
+.v-soft .raw{font:14px/1.7 "JetBrains Mono",monospace}
+.v-soft .raw .m{color:var(--muted);opacity:.7}
+.v-soft .raw .h{font-weight:700;color:var(--ink)}
+.v-soft .raw .c{color:var(--accent)}
+.v-soft .raw .u{color:var(--muted)}
+.v-soft .tbw{padding:0 8px 8px;background:var(--kbd)}
+.v-soft .tb{display:flex;justify-content:space-between;align-items:center;padding:5px 6px;background:var(--surface);border-radius:16px;margin-top:8px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.v-soft .tb span{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--ink);font:800 15px Manrope}
+.v-soft .tb span.on{background:var(--accent-soft);color:var(--accent)}
+.v-soft .tb span.it{font-style:italic}
+.v-soft .tb svg.i{width:19px;height:19px}
+.v-soft .kb{padding-top:6px}
+/* soft markdown */
+.v-soft .md{font:15.5px/1.6 Manrope,sans-serif}
+.v-soft .md h1{font:800 26px/1.2 Manrope;letter-spacing:-.03em;margin:.2em 0 .4em}
+.v-soft .md h2{font:800 19px/1.3 Manrope;letter-spacing:-.02em;margin:1.1em 0 .35em}
+.v-soft .md h3{font:700 15.5px Manrope;color:var(--accent);margin:1em 0 .3em}
+.v-soft .md p{margin:.4em 0}
+.v-soft .md strong{font-weight:800}
+.v-soft .md code{font:13px "JetBrains Mono",monospace;background:var(--accent-soft);color:var(--accent);padding:2px 6px;border-radius:6px}
+.v-soft .md a{color:var(--accent);font-weight:700;text-decoration:none;background:linear-gradient(var(--accent-soft),var(--accent-soft)) 0 100%/100% 40% no-repeat}
+.v-soft .md ul>li{padding-left:20px;margin:.25em 0}
+.v-soft .md ul>li::before{content:"";position:absolute;left:4px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.v-soft .md ol{counter-reset:n}
+.v-soft .md ol>li{padding-left:30px;counter-increment:n;margin:.35em 0}
+.v-soft .md ol>li::before{content:counter(n);position:absolute;left:0;top:.15em;width:21px;height:21px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:800 11.5px/21px Manrope;text-align:center}
+.v-soft .md li ul{margin-top:.2em}
+.v-soft .md .checklist{background:var(--surface);border-radius:16px;padding:4px 14px;margin:.6em 0}
+.v-soft .md .chk{padding:9px 0;border-bottom:1px solid var(--rule);gap:12px;align-items:center}
+.v-soft .md .chk:last-child{border-bottom:0}
+.v-soft .md .cb{width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);transition:.15s}
+.v-soft .md .chk.done .cb{background:var(--accent);border-color:var(--accent);color:#fff}
+.v-soft .md .cb svg.i{width:13px;height:13px;stroke-width:3.2}
+.v-soft .md blockquote{margin:.9em 0;padding:12px 14px 12px 16px;background:var(--accent-soft);border-radius:4px 16px 16px 4px;border-left:4px solid var(--accent);font-weight:600}
+.v-soft .md .codeblock{margin:.9em 0;background:var(--code-bg);color:var(--code-ink);border-radius:16px;padding:10px 14px 13px}
+.v-soft .md .codeblock .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.v-soft .md .codeblock .lang{font:700 11px Manrope;color:#9C99B2}
+.v-soft .md .codeblock .copy{font:700 11px Manrope;color:#C9C4FF;background:rgba(255,255,255,.08);padding:3px 9px;border-radius:999px}
+.v-soft .md pre{font:12.5px/1.6 "JetBrains Mono",monospace}
+.v-soft .sheet{border-radius:28px}
+
+footer.next{border-top:1px solid var(--page-rule);padding-top:24px;color:var(--page-muted);max-width:820px}
+footer.next h3{color:var(--page-ink);font-size:17px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Marky: three design directions</h1>
+      <p>Brainstorm mockups for the Markdown notes app (iOS + Android, phones only, one shared UI). Each direction shows the <b>Notes list</b>, the <b>Note in edit mode</b> (toolbar above the keyboard), the <b>Note in preview</b> and a <b>node sheet</b> with every Markdown node rendered in that style. You can tick the checkboxes. Use the toggle to switch to dark mode.</p>
+    </div>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button data-t="system" class="on">System</button><button data-t="light">Light</button><button data-t="dark">Dark</button>
+    </div>
+  </header>
+
+  <section class="variant v-paper" id="paper">
+    <div class="v-head">
+      <div>
+        <div class="tag">Direction A</div>
+        <h2>Paper: an editorial notebook</h2>
+        <p>Warm paper tones, a book-like serif for reading and a single vermilion accent. Preview reads like a printed page, and the UI chrome stays out of the way.</p>
+        <ul><li>Type: Newsreader (reading) · Inter (UI) · JetBrains Mono (raw text, code)</li><li>Nodes: serif headings, small-caps H3, en-dash bullets, square ink checkboxes, a large quote mark</li><li>Personality: calm and literary, aimed at writers and journaling</li></ul>
+      </div>
+      <div class="swatches"><span style="background:#F5F0E6"></span><span style="background:#211C17"></span><span style="background:#C2412D"></span><span style="background:#ECE4D4"></span></div>
+    </div>
+    <div class="row" data-variant="paper"></div>
+  </section>
+
+  <section class="variant v-mono" id="mono">
+    <div class="v-head">
+      <div>
+        <div class="tag">Direction B</div>
+        <h2>Mono: Markdown stays visible</h2>
+        <p>Monospace everywhere, with a graphite and lime palette that shines in dark mode. In preview the syntax stays faintly visible (<code>##</code>, <code>[x]</code>, <code>```</code>), so editing and reading feel like one continuous thing. That fits the spec's "formatting lives in the text".</p>
+        <ul><li>Type: JetBrains Mono only</li><li>Nodes: ghost <code>#</code> markers, literal <code>[ ]</code>/<code>[x]</code> checkboxes, dashed links, a bordered code block</li><li>Personality: honest and fast, aimed at developers and power users</li></ul>
+      </div>
+      <div class="swatches"><span style="background:#0E100F"></span><span style="background:#D8DED4"></span><span style="background:#A3E635"></span><span style="background:#F5A524"></span></div>
+    </div>
+    <div class="row" data-variant="mono"></div>
+  </section>
+
+  <section class="variant v-soft" id="soft">
+    <div class="v-head">
+      <div>
+        <div class="tag">Direction C</div>
+        <h2>Soft: friendly and card-based</h2>
+        <p>Rounded cards, tinted pinned notes as a horizontal shelf, an extended "New note" button and a floating pill toolbar. It feels close to platform-native on both iOS and Android (it maps well onto Material 3 in Compose) while staying warm and approachable.</p>
+        <ul><li>Type: Manrope (UI and reading) · JetBrains Mono (raw text, code)</li><li>Nodes: round checkboxes in a grouped card, numbered badges, a tinted quote callout, a dark code card with a copy chip</li><li>Personality: approachable and modern, aimed at everyday note-takers</li></ul>
+      </div>
+      <div class="swatches"><span style="background:#F5F4FA"></span><span style="background:#1C1B29"></span><span style="background:#5B4BDB"></span><span style="background:#FFF0D4"></span></div>
+    </div>
+    <div class="row" data-variant="soft"></div>
+  </section>
+
+  <footer class="next">
+    <h3>What to look at</h3>
+    <p>Pick a direction, mix parts ("A's reading view with C's list"), or reject all three. Search, the delete dialog, empty states and the import snackbar come in the next round, in whichever direction you choose.</p>
+  </footer>
+</div>
+
+<script>
+/* ---------- icons ---------- */
+const P={
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  import:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  pen:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  more:'<circle cx="12" cy="5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/>',
+  pin:'<path d="M9 3.5h6l-1 6.5 3.5 3.5h-11L10 10 9 3.5zM12 13.5V21"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".9" fill="currentColor"/><circle cx="4.5" cy="12" r=".9" fill="currentColor"/><circle cx="4.5" cy="18" r=".9" fill="currentColor"/>',
+  check:'<rect x="3" y="4" width="7" height="7" rx="1.5"/><path d="M4.8 7.6l1.4 1.4L8.6 6.3M14 7.5h7M3 14h7v7H3zM14 17.5h7"/>',
+  quote:'<path d="M6 7h4v4c0 3-1.6 5-4 6M14 7h4v4c0 3-1.6 5-4 6"/>',
+  code:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  tick:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+};
+const I=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
+
+/* ---------- content ---------- */
+const NOTES={
+  pinned:[
+    {t:'Welcome to Marky',p:'Write in Markdown, read it formatted. Tap the eye to switch between writing and reading.',d:'2m'},
+    {t:'To-do',p:'Call the landlord · Renew passport · Buy coffee filters · Book dentist',d:'1h'}],
+  rest:[
+    {t:'Trip to Lisbon',p:'Packing: passport, charger, sunscreen. Day 1: Alfama walk, Tram 28, pastéis at Manteigaria.',d:'3h'},
+    {t:'Reading notes: Deep Work',p:'Attention residue: when you switch tasks, part of your attention stays stuck on the previous one.',d:'Yesterday'},
+    {t:'Project ideas',p:'A plant-watering reminder that checks the weather forecast before nagging you.',d:'Mon'},
+    {t:'Shakshuka',p:'Onions, peppers, garlic, cumin, paprika, a can of tomatoes, 6 eggs, feta.',d:'Dec 2'},
+    {t:'Gift ideas',p:'Mum: the ceramic class. Alex: that vinyl reissue.',d:'Nov 28'}]
+};
+const RAW=`Write in **Markdown**, read it *formatted*. Tap the eye to switch.
+
+## Try it
+- [x] Open this note
+- [ ] Tick a box in preview
+- [ ] Create your first note
+
+## Lists
+1. Headings start with \`#\`
+2. Lists start with \`-\` or \`1.\`
+   - nest with two spaces
+
+> Formatting lives in the text, not in menus.
+
+\`\`\`kotlin
+fun greet() = "Hello, Marky"
+\`\`\`
+
+More at [commonmark.org](https://commonmark.org)`;
+
+const DOC=[
+  {t:'p',x:'Write in <strong>Markdown</strong>, read it <em>formatted</em>. Tap the eye to switch.'},
+  {t:'h2',x:'Try it'},
+  {t:'check',items:[[1,'Open this note'],[0,'Tick a box in preview'],[0,'Create your first note']]},
+  {t:'h2',x:'Lists'},
+  {t:'ol',items:['Headings start with <code>#</code>',{x:'Lists start with <code>-</code> or <code>1.</code>',sub:['nest with two spaces']}]},
+  {t:'quote',x:'Formatting lives in the text, not in menus.'},
+  {t:'code',lang:'kotlin',x:'fun greet() = "Hello, Marky"'},
+  {t:'p',x:'More at <a href="#">commonmark.org</a>'}
+];
+const SHEET=[
+  ['Headings',[{t:'h1',x:'Heading one'},{t:'h2',x:'Heading two'},{t:'h3',x:'Heading three'}]],
+  ['Paragraph · inline',[{t:'p',x:'Plain text with <strong>bold</strong>, <em>italic</em>, <code>inline code</code> and a <a href="#">web link</a>.'}]],
+  ['Bulleted list',[{t:'ul',items:['Oat milk',{x:'Fruit',sub:['Apples','Lemons']},'Coffee beans']}]],
+  ['Numbered list',[{t:'ol',items:['Preheat the oven','Whisk the eggs','Bake for 20 minutes']}]],
+  ['Checklist',[{t:'check',items:[[1,'Renew passport'],[0,'Call the landlord'],[0,'Book dentist']]}]],
+  ['Quote',[{t:'quote',x:'The best way to get started is to quit talking and begin doing.'}]],
+  ['Code block',[{t:'code',lang:'kotlin',x:'val notes = repo.observeAll()\n    .map { it.sortedBy(Note::pinned) }'}]]
+];
+
+/* ---------- renderers ---------- */
+const hm={h1:'#',h2:'##',h3:'###'};
+function li(items,tag){return `<${tag}>`+items.map(it=>typeof it==='string'?`<li>${it}</li>`:`<li>${it.x}${li(it.sub,'ul')}</li>`).join('')+`</${tag}>`}
+function md(nodes){return '<div class="md">'+nodes.map(n=>{
+  switch(n.t){
+    case 'h1':case 'h2':case 'h3':return `<${n.t}><span class="hm">${hm[n.t]}</span>${n.x}</${n.t}>`;
+    case 'p':return `<p>${n.x}</p>`;
+    case 'ul':return li(n.items,'ul');
+    case 'ol':return li(n.items,'ol');
+    case 'check':return '<div class="checklist">'+n.items.map(([d,x])=>`<div class="chk${d?' done':''}"><button class="cb" aria-label="toggle">${I('tick')}</button><span class="t">${x}</span></div>`).join('')+'</div>';
+    case 'quote':return `<blockquote>${n.x}</blockquote>`;
+    case 'code':return `<div class="codeblock"><div class="bar"><div class="lang">${n.lang}</div><span class="copy">Copy</span></div><pre>${n.x.replace(/</g,'&lt;')}</pre></div>`;
+  }}).join('')+'</div>'}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function raw(src){
+  let inFence=false;
+  return '<div class="raw">'+src.split('\n').map((line,i,arr)=>{
+    let l=esc(line);
+    if(/^```/.test(line)){inFence=!inFence;return `<span class="m">${l}</span>`}
+    if(inFence)return `<span class="c">${l}</span>`;
+    l=l.replace(/^(#{1,6} )(.*)$/,'<span class="m">$1</span><span class="h">$2</span>')
+       .replace(/^(\s*)(- \[[ x]\]|-|\d+\.)( )/,'$1<span class="m">$2</span>$3')
+       .replace(/^(&gt;)/,'<span class="m">$1</span>')
+       .replace(/(\*\*)(.+?)(\*\*)/g,'<span class="m">$1</span><b>$2</b><span class="m">$3</span>')
+       .replace(/(^|[^*])(\*)([^*]+?)(\*)(?!\*)/g,'$1<span class="m">$2</span><i>$3</i><span class="m">$4</span>')
+       .replace(/(`)([^`]+)(`)/g,'<span class="m">$1</span><span class="c">$2</span><span class="m">$3</span>')
+       .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<span class="m">[</span>$1<span class="m">](</span><span class="u">$2</span><span class="m">)</span>');
+    if(i===3) l+='<span class="caret"></span>';
+    return l;
+  }).join('\n')+'</div>'}
+
+const status='<div class="status"><span>9:41</span><span class="dots"><i></i><i></i></span></div>';
+const kb='<div class="kb">'+[10,9,'7w','sp'].map(r=>{
+  if(r==='sp')return '<div class="r"><b class="w"></b><b class="w"></b><b class="sp"></b><b class="w"></b></div>';
+  if(r==='7w')return '<div class="r"><b class="w"></b>'+'<b></b>'.repeat(7)+'<b class="w"></b></div>';
+  return '<div class="r">'+'<b></b>'.repeat(r)+'</div>'}).join('')+'</div>';
+const phone=(cap,inner)=>`<div class="cell"><div class="cap">${cap}</div><div class="phone"><div class="screen">${status}${inner}<div class="homebar"></div></div></div></div>`;
+const sheet=()=>`<div class="cell"><div class="cap">Node sheet: every Markdown node</div><div class="sheet">${SHEET.map(([l,n])=>`<div class="lbl">${l}</div>${md(n)}`).join('')}</div></div>`;
+
+/* ---------- variant layouts ---------- */
+const V={
+paper:{
+  list:()=>`<div class="scroll">
+    <div class="lhead"><h3>Notes</h3><div class="acts"><span class="ib">${I('import')}</span><span class="ib">${I('search')}</span></div></div>
+    <div class="date">Thursday, 11 December</div>
+    <div class="sec">Pinned</div>
+    ${NOTES.pinned.map(n=>`<div class="item pinned"><div class="t"><h4>${n.t}</h4><time>${n.d}</time></div><p>${n.p}</p></div>`).join('')}
+    <div class="sec">Recent</div>
+    ${NOTES.rest.map(n=>`<div class="item"><div class="t"><h4>${n.t}</h4><time>${n.d}</time></div><p>${n.p}</p></div>`).join('')}
+    </div><div class="fab">${I('pen')}</div>`,
+  nbar:m=>`<div class="nbar"><span class="ib">${I('back')}</span><div class="seg"><span class="${m==='e'?'on':''}">Write</span><span class="${m==='p'?'on':''}">Read</span></div><div style="display:flex"><span class="ib" style="color:var(--accent)">${I('pin')}</span><span class="ib">${I('more')}</span></div></div>`,
+  tb:()=>`<div class="tb"><span>H</span><span>B</span><span class="it">I</span><span>${I('list')}</span><span>${I('check')}</span><span>${I('quote')}</span><span>${I('code')}</span><span>${I('link')}</span></div>`,
+  meta:'Edited 2 minutes ago · pinned'
+},
+mono:{
+  list:()=>`<div class="scroll">
+    <div class="lhead"><h3>marky<em>/</em><span class="caret"></span></h3><span class="ib">${I('import')}</span></div>
+    <div class="prompt"><b>&gt;</b> grep notes…</div>
+    <div class="sec">pinned</div>
+    ${NOTES.pinned.map(n=>`<div class="item"><span class="pin">▲</span><h4>${n.t}</h4><time>${n.d}</time><p>${n.p}</p></div>`).join('')}
+    <div class="sec">recent</div>
+    ${NOTES.rest.map(n=>`<div class="item"><span></span><h4>${n.t}</h4><time>${n.d.toLowerCase()}</time><p>${n.p}</p></div>`).join('')}
+    </div><div class="newbar">${I('plus')} new note</div>`,
+  nbar:m=>`<div class="nbar"><span class="ib">${I('back')}</span><div class="seg"><span class="${m==='e'?'on':''}">edit</span><span class="${m==='p'?'on':''}">view</span></div><div style="display:flex"><span class="ib" style="color:var(--accent2)">${I('pin')}</span><span class="ib">${I('more')}</span></div></div>`,
+  tb:()=>`<div class="tb"><span>#</span><span>**</span><span>_</span><span>-</span><span>[ ]</span><span>&gt;</span><span>\`\`\`</span><span>[]()</span></div>`,
+  meta:'~ edited 2m ago · 214 words'
+},
+soft:{
+  list:()=>`<div class="scroll">
+    <div class="lhead"><span class="ib">${I('import')}</span></div>
+    <div class="big">Notes</div>
+    <div class="search">${I('search')} Search notes</div>
+    <div class="sec">Pinned</div>
+    <div class="pins">${NOTES.pinned.map(n=>`<div class="pcard">${I('pin')}<h4>${n.t}</h4><p>${n.p}</p><time>${n.d} ago</time></div>`).join('')}</div>
+    <div class="sec">Recent</div>
+    <div class="list">${NOTES.rest.map(n=>`<div class="item"><div class="t"><h4>${n.t}</h4><time>${n.d}</time></div><p>${n.p}</p></div>`).join('')}</div>
+    </div><div class="fab">${I('pen')} New note</div>`,
+  nbar:m=>`<div class="nbar"><span class="ib">${I('back')}</span><div class="seg"><span class="${m==='e'?'on':''}">${I('pen')}Edit</span><span class="${m==='p'?'on':''}">${I('eye')}Preview</span></div><span class="ib">${I('more')}</span></div>`,
+  tb:()=>`<div class="tbw"><div class="tb"><span>H</span><span class="on">B</span><span class="it">I</span><span>${I('list')}</span><span>${I('check')}</span><span>${I('quote')}</span><span>${I('code')}</span><span>${I('link')}</span></div></div>`,
+  meta:`<span class="chip">${I('pin')}Pinned</span> Edited 2 min ago`
+}};
+
+document.querySelectorAll('.row').forEach(row=>{
+  const v=V[row.dataset.variant];
+  const title=t=>`<div class="ntitle">Welcome to Marky${t?'<span class="caret" style="opacity:0"></span>':''}</div><div class="meta">${v.meta}</div>`;
+  row.innerHTML=
+    phone('Notes list (home)',v.list())+
+    phone('Note: edit mode with toolbar',`${v.nbar('e')}<div class="scroll">${title()}<div class="body">${raw(RAW)}</div></div>${v.tb()}${kb.replace('class="kb"', row.dataset.variant==='soft'?'class="kb" style="padding-top:2px"':'class="kb"')}`)+
+    phone('Note: preview (tickable)',`${v.nbar('p')}<div class="scroll">${title()}<div class="body">${md(DOC)}</div></div>`)+
+    sheet();
+});
+
+/* interactions */
+document.addEventListener('click',e=>{const b=e.target.closest('.cb');if(b)b.parentElement.classList.toggle('done')});
+const root=document.documentElement;
+document.querySelectorAll('.theme-toggle button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.theme-toggle button').forEach(x=>x.classList.toggle('on',x===b));
+  if(b.dataset.t==='system')root.removeAttribute('data-theme');else root.setAttribute('data-theme',b.dataset.t);
+});
+</script>
+</body>
+</html>

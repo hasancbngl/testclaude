@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marky Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="marky.css">
+</head>
+<body>
+<div class="site">
+  <aside class="side">
+    <a class="brand" href="#overview">
+      <span class="brand__mark">M</span>
+      <span><b>Marky</b><small>Design system · v0.1</small></span>
+    </a>
+    <nav id="nav" aria-label="Sections"></nav>
+    <div class="side__theme" role="group" aria-label="Theme">
+      <button data-theme-set="system">System</button><button data-theme-set="light">Light</button><button data-theme-set="dark">Dark</button>
+    </div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
