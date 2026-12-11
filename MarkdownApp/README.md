@@ -1,31 +1,26 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# Marky
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+A local-first Markdown notes app for Android and iOS, built with Kotlin Multiplatform and Compose Multiplatform.
+See [AGENTS.md](./AGENTS.md) for the product scope, architecture rules and Definition of Done.
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+## Modules
 
-### Running the apps
+| Module | Role |
+|---|---|
+| `:androidApp` | Thin Android shell (`MainActivity`) hosting `App()` |
+| `iosApp/` | Xcode project hosting `MainViewController` from the `ComposeApp` framework |
+| `:composeApp` | KMP library: `App()`, navigation and DI wiring; exports the iOS framework |
+| `build-logic/` | Convention plugins (`com.hasancbngl.convention.*`) |
+| `:core:domain` | Shared models, repository interfaces, `Result` / `DataError` |
+| `:core:data` | Shared data utilities, DataStore |
+| `:core:database` | Room database, entities, DAOs |
+| `:core:presentation` | `UiText`, `ObserveAsEvents`, shared UI logic |
+| `:core:designsystem` | Theme, tokens, fonts, icons and every design component |
+| `:feature:{notes,editor,search}:{domain,data,presentation}` | Feature modules |
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+## Build and test
 
 - Android app: `./gradlew :androidApp:assembleDebug`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
-
-### Running tests
-
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
-
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
-
----
-
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+- iOS framework: `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64`
+- iOS app: open [/iosApp](./iosApp) in Xcode and run it.
+- Unit tests (both platforms): `./gradlew testAndroidHostTest iosSimulatorArm64Test`
