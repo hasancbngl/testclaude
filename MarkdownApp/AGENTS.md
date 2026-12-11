@@ -153,17 +153,7 @@ iosApp/                        Xcode project / Swift entry point. Hosts MainView
 | File import/export | **Hand-rolled `expect`/`actual`** (no library): Android SAF via ActivityResult contracts; iOS `UIDocumentPickerViewController` / `UIActivityViewController` |
 | Unit testing | `kotlin.test`, AssertK, Turbine, `kotlinx-coroutines-test` (all in `commonTest`) |
 
-**Sanctioned by the project skills but not needed by the v1 spec.** Add one only when a feature truly needs it, and ask first:
-- Ktor client (+ OkHttp / Darwin engines)
-- Coil
-- Moko Permissions
-- Material3 Adaptive
-- BuildKonfig
-- WorkManager
-
-The spec is offline, with no images and no permissions.
-
-**Any library not listed here needs explicit agreement before it is added.**
+**Use only the libraries listed above.** Some project skills mention other libraries, such as Ktor, Coil, Moko Permissions, Material3 Adaptive, BuildKonfig and WorkManager. This project does not use them: do not add them and do not follow skill sections that depend on them. Adding any library not listed above requires explicit agreement with the user first.
 
 ---
 
