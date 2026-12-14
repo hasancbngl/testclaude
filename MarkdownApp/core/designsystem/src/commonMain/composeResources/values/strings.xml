@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- New-note button -->
+    <string name="ds_new_note">New note</string>
+
+    <!-- Mode switch -->
+    <string name="ds_mode">Mode</string>
+    <string name="ds_mode_edit">Edit</string>
+    <string name="ds_mode_preview">Preview</string>
+
+    <!-- Search field -->
+    <string name="ds_search_placeholder">Search notes</string>
+    <string name="ds_search_clear">Clear</string>
+
+    <!-- Title field -->
+    <string name="ds_title_placeholder">Title</string>
+
+    <!-- Note cards -->
+    <string name="ds_untitled">Untitled</string>
+    <string name="ds_no_text_yet">No text yet</string>
+
+    <!-- Note meta -->
+    <string name="ds_saved">Saved</string>
+    <string name="ds_pinned">Pinned</string>
+
+    <!-- Checkbox -->
+    <string name="ds_toggle_item">Toggle item</string>
+
+    <!-- Formatting toolbar -->
+    <string name="ds_toolbar_formatting">Formatting</string>
+    <string name="ds_format_heading">Heading</string>
+    <string name="ds_format_bold">Bold</string>
+    <string name="ds_format_italic">Italic</string>
+    <string name="ds_format_bulleted_list">Bulleted list</string>
+    <string name="ds_format_numbered_list">Numbered list</string>
+    <string name="ds_format_checklist">Checklist</string>
+    <string name="ds_format_quote">Quote</string>
+    <string name="ds_format_code">Code</string>
+    <string name="ds_format_link">Link</string>
+
+    <!-- Top bars -->
+    <string name="ds_back">Back</string>
+    <string name="ds_more_actions">More actions</string>
+
+    <!-- Code block -->
+    <string name="ds_code_language_fallback">code</string>
+    <string name="ds_code_copy">Copy</string>
+</resources>
