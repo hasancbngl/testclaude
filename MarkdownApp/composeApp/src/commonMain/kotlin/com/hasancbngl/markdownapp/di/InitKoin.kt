@@ -1,5 +1,6 @@
 package com.hasancbngl.markdownapp.di
 
+import com.hasancbngl.markdownapp.core.data.di.coreDataModule
 import com.hasancbngl.markdownapp.core.database.di.coreDatabaseModule
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
@@ -10,6 +11,7 @@ fun initKoin(config: KoinAppDeclaration? = null) {
         config?.invoke(this)
         modules(
             coreDatabaseModule,
+            coreDataModule,
         )
     }
 }
