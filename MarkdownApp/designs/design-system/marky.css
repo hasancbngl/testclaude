@@ -218,7 +218,7 @@ mark{background:var(--c-highlight);color:var(--c-on-highlight);border-radius:var
 .scrim{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:24px;background:var(--c-scrim)}
 
 /* list */
-.appbar{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:4px 8px 0 12px}
+.appbar{display:flex;align-items:center;justify-content:flex-end;gap:2px;min-height:52px;padding:4px 8px 0 12px}
 .appbar__actions{display:flex;gap:2px;margin-left:auto}
 .appbar--small{position:absolute;top:44px;left:0;right:0;z-index:4;padding:0 8px 0 20px;background:var(--c-bg);border-bottom:1px solid var(--c-outline);opacity:0;pointer-events:none;transition:opacity .15s}
 .is-scrolled .appbar--small{opacity:1;pointer-events:auto}
