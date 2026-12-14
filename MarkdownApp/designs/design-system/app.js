@@ -463,8 +463,7 @@ function listScreen(o){
   return `<div class="scr scr-list${o.compact?' is-scrolled':''}">
     <div class="appbar appbar--small"><span class="t-title-s">Notes</span><div class="appbar__actions">${iconBtn('search',{label:'Search',act:'search'})}${iconBtn('import',{label:'Import .md file',act:'import'})}</div></div>
     <div class="scr__body" data-scrollwatch ${o.compact?'data-scroll="250"':''}>
-      <div class="appbar">${iconBtn('import',{label:'Import .md file',act:'import'})}</div>
-      <h1 class="list__title t-display">Notes</h1>
+      <div class="list__head"><h1 class="list__title t-display">Notes</h1>${iconBtn('import',{label:'Import .md file',act:'import'})}</div>
       ${empty?'':`<div class="list__search">${searchField({entry:true})}</div>`}
       ${body}<div class="list__pad"></div>
     </div>
@@ -631,7 +630,7 @@ function docComponents(){
       ${specRow('Inserts','',[`<div class="t-body-s" style="color:var(--c-ink-2);line-height:2">${[['heading','## '],['bold','**sel**'],['italic','*sel*'],['list-bullet','- '],['list-ordered','1. '],['checklist','- [ ] '],['quote','> '],['code','`sel` or ``` block'],['link','[sel](https://)']].map(([i,s])=>`<span style="display:inline-flex;align-items:center;gap:6px;margin-right:16px"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24">${ICONS[i]}</svg><code class="tok">${esc(s)}</code></span>`).join('')}</div>`])}</div></div>`+
       specs([['Container','surface · r-xl 22 · e-2 · 5 padding · 8 margin'],['Button','36 · r-sm 10 · icon 20'],['Active','accent-soft / on-accent-soft (the selection already has this format)'],['Pressed','state-pressed'],['Disabled','disabled-ink, used while the title has focus']])),
     sec('c-bars','Top app bars','There are four bars: the large list title, the compact bar that appears on scroll, the note bar and the search bar.',
-      `<div class="panel"><div class="spec-table">${specRow('Notes list','',[spec('large',`<div style="width:340px"><div class="appbar">${iconBtn('import')}</div><div class="t-display list__title" style="padding-bottom:0">Notes</div></div>`),spec('compact (scrolled)',`<div style="width:340px"><div class="appbar" style="padding-left:20px;border-bottom:1px solid var(--c-outline)"><span class="t-title-s">Notes</span><div class="appbar__actions">${iconBtn('search')}${iconBtn('import')}</div></div></div>`)])}
+      `<div class="panel"><div class="spec-table">${specRow('Notes list','',[spec('large',`<div style="width:340px"><div class="list__head"><div class="t-display list__title">Notes</div>${iconBtn('import')}</div></div>`),spec('compact (scrolled)',`<div style="width:340px"><div class="appbar" style="padding-left:20px;border-bottom:1px solid var(--c-outline)"><span class="t-title-s">Notes</span><div class="appbar__actions">${iconBtn('search')}${iconBtn('import')}</div></div></div>`)])}
       ${specRow('Note','',[spec('edit',`<div class="topbar" style="width:340px">${iconBtn('back')}${segmented('edit')}${iconBtn('more')}</div>`),spec('menu open',`<div class="topbar" style="width:340px">${iconBtn('back')}${segmented('preview')}${iconBtn('more',{state:'selected'})}</div>`)])}
       ${specRow('Search','',[spec('focused',`<div class="topbar topbar--search" style="width:340px;padding:0">${iconBtn('back')}${searchField({state:'focused',value:'trip'})}</div>`)])}</div></div>`+
       specs([['Height','52–54 + status bar'],['Large title','display · 20 gutter'],['Compact','title-s · bg fill + outline bottom border, fades in after 60 px'],['Back','chevron icon on both platforms; Android system back and iOS edge swipe behave the same']])),

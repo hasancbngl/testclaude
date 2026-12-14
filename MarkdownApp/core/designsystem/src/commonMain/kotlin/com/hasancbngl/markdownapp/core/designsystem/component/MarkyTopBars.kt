@@ -37,8 +37,8 @@ import org.jetbrains.compose.resources.stringResource
 private const val COMPACT_FADE_MS = 150
 
 /**
- * The notes list's large bar (marky.css → `.appbar` + `.list__title`): an action row with
- * the actions at the end (top right), then the display-size title with a 20 gutter.
+ * The notes list's large bar (marky.css → `.list__head`): the display-size title on the
+ * left (20 gutter) and the actions on the right of the same row.
  */
 @Composable
 fun MarkyLargeTitleBar(
@@ -46,24 +46,22 @@ fun MarkyLargeTitleBar(
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 52.dp)
-                .padding(start = 12.dp, top = 4.dp, end = 8.dp),
-            // Same 2 dp action gap as the compact bar (marky.css → `.appbar__actions`).
-            horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.End),
-            verticalAlignment = Alignment.CenterVertically,
-            content = actions,
-        )
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, top = 4.dp, end = 8.dp, bottom = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         MarkyText(
             text = title,
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 14.dp),
+            modifier = Modifier.weight(1f),
             style = MarkyTheme.typography.display,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+        // Same 2 dp action gap as the compact bar (marky.css → `.appbar__actions`).
+        Row(horizontalArrangement = Arrangement.spacedBy(2.dp), content = actions)
     }
 }
 
