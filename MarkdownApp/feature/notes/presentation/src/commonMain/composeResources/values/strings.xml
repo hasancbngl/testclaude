@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Import snackbar. %1$s is the picked file name. -->
+    <!-- From the design (Snackbar · import error). -->
+    <string name="import_error_not_markdown">Couldn’t import “%1$s”. Only .md files are supported.</string>
+    <!-- Not in the design; approved by the user for unreadable files and failed saves. -->
+    <string name="import_error_generic">Couldn’t import “%1$s”.</string>
+</resources>

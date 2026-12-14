@@ -6,6 +6,11 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.feature.notes.domain)
+            implementation(libs.kotlinx.coroutines.core)
+        }
+        androidMain.dependencies {
+            // rememberLauncherForActivityResult for the Storage Access Framework file picker.
+            implementation(libs.androidx.activity.compose)
         }
     }
 }
