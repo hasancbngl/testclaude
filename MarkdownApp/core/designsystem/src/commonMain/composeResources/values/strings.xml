@@ -15,6 +15,9 @@
     <!-- Title field -->
     <string name="ds_title_placeholder">Title</string>
 
+    <!-- Markdown editor -->
+    <string name="ds_editor_placeholder">Start writing in Markdown…</string>
+
     <!-- Note cards -->
     <string name="ds_untitled">Untitled</string>
     <string name="ds_no_text_yet">No text yet</string>
@@ -45,4 +48,5 @@
     <!-- Code block -->
     <string name="ds_code_language_fallback">code</string>
     <string name="ds_code_copy">Copy</string>
+    <string name="ds_code_copied">Copied</string>
 </resources>

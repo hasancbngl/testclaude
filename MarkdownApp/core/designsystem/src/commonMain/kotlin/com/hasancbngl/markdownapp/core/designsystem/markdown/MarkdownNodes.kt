@@ -17,7 +17,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -34,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkyCheckbox
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkyText
 import com.hasancbngl.markdownapp.core.designsystem.generated.resources.Res
+import com.hasancbngl.markdownapp.core.designsystem.generated.resources.ds_code_copied
 import com.hasancbngl.markdownapp.core.designsystem.generated.resources.ds_code_copy
 import com.hasancbngl.markdownapp.core.designsystem.generated.resources.ds_code_language_fallback
 import com.hasancbngl.markdownapp.core.designsystem.theme.MarkyElevation
@@ -41,6 +46,7 @@ import com.hasancbngl.markdownapp.core.designsystem.theme.MarkyRadius
 import com.hasancbngl.markdownapp.core.designsystem.theme.MarkyShapes
 import com.hasancbngl.markdownapp.core.designsystem.theme.MarkyTheme
 import com.hasancbngl.markdownapp.core.designsystem.theme.markyElevation
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -323,19 +329,32 @@ fun MarkdownCodeBlock(
     }
 }
 
+private const val COPIED_FEEDBACK_MS = 1_200L
+
 @Composable
 private fun CopyChip(onClick: () -> Unit) {
     val colors = MarkyTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
+    // Purely visual feedback (designs → prototype `copy`): "Copied" for 1.2 s after a tap.
+    var copiedAt by remember { mutableIntStateOf(0) }
+    LaunchedEffect(copiedAt) {
+        if (copiedAt > 0) {
+            delay(COPIED_FEEDBACK_MS)
+            copiedAt = 0
+        }
+    }
     Surface(
-        onClick = onClick,
+        onClick = {
+            onClick()
+            copiedAt++
+        },
         shape = MarkyShapes.full,
         color = colors.codeChip,
         contentColor = colors.codeAccent,
         interactionSource = interactionSource,
     ) {
         MarkyText(
-            text = stringResource(Res.string.ds_code_copy),
+            text = stringResource(if (copiedAt > 0) Res.string.ds_code_copied else Res.string.ds_code_copy),
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             style = TextStyle(
                 fontFamily = MarkyTheme.typography.labelS.fontFamily,
