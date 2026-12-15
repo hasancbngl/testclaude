@@ -56,6 +56,8 @@ private val FieldEndPadding = 6.dp + FieldBorder
 fun MarkySearchEntry(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Applied to the magnifier, e.g. to morph it into the Search screen's magnifier. */
+    iconModifier: Modifier = Modifier,
 ) {
     val colors = MarkyTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
@@ -80,7 +82,7 @@ fun MarkySearchEntry(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            MarkyIcon(MarkyIcons.Search, contentDescription = null, tint = colors.ink2, size = 20.dp)
+            MarkyIcon(MarkyIcons.Search, contentDescription = null, tint = colors.ink2, size = 20.dp, modifier = iconModifier)
             MarkyText(
                 text = stringResource(Res.string.ds_search_placeholder),
                 style = MarkyTheme.typography.bodyL,
@@ -102,6 +104,8 @@ fun MarkySearchField(
     state: TextFieldState,
     modifier: Modifier = Modifier,
     onSearch: (() -> Unit)? = null,
+    /** Applied to the magnifier, e.g. to morph it from the notes list's magnifier. */
+    iconModifier: Modifier = Modifier,
 ) {
     val colors = MarkyTheme.colors
     val typography = MarkyTheme.typography
@@ -129,7 +133,7 @@ fun MarkySearchField(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MarkyIcon(MarkyIcons.Search, contentDescription = null, tint = colors.ink2, size = 20.dp)
+                MarkyIcon(MarkyIcons.Search, contentDescription = null, tint = colors.ink2, size = 20.dp, modifier = iconModifier)
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                     if (state.text.isEmpty()) {
                         MarkyText(

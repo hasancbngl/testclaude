@@ -154,6 +154,7 @@ fun MarkySearchTopBar(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     fieldModifier: Modifier = Modifier,
+    iconModifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier
@@ -164,7 +165,7 @@ fun MarkySearchTopBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MarkyIconButton(icon = MarkyIcons.Back, contentDescription = stringResource(Res.string.ds_back), onClick = onBackClick)
-        MarkySearchField(state = state, modifier = fieldModifier.weight(1f))
+        MarkySearchField(state = state, modifier = fieldModifier.weight(1f), iconModifier = iconModifier)
     }
 }
 

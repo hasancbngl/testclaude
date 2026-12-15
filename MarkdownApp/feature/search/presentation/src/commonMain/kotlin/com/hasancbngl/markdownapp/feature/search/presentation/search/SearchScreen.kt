@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
@@ -33,6 +34,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hasancbngl.markdownapp.core.designsystem.animation.MarkySharedElement
+import com.hasancbngl.markdownapp.core.designsystem.animation.markySharedBounds
 import com.hasancbngl.markdownapp.core.designsystem.component.EmptyIllustration
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkyEmptyState
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkySearchResult
@@ -40,6 +43,7 @@ import com.hasancbngl.markdownapp.core.designsystem.component.MarkySearchTopBar
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkySectionHeader
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkySectionHeaderDefaults
 import com.hasancbngl.markdownapp.core.designsystem.markdown.highlightMatches
+import com.hasancbngl.markdownapp.core.designsystem.theme.MarkyShapes
 import com.hasancbngl.markdownapp.core.designsystem.theme.MarkyTheme
 import com.hasancbngl.markdownapp.core.presentation.time.RelativeTime
 import com.hasancbngl.markdownapp.core.presentation.time.shortLabel
@@ -87,7 +91,15 @@ fun SearchScreen(
             .statusBarsPadding()
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars)),
     ) {
-        MarkySearchTopBar(state = query, onBackClick = onBackClick, fieldModifier = Modifier.focusRequester(focus))
+        // The field and its magnifier morph in from the notes list (see MarkySharedElement).
+        MarkySearchTopBar(
+            state = query,
+            onBackClick = onBackClick,
+            fieldModifier = Modifier
+                .markySharedBounds(MarkySharedElement.SearchField, MarkyShapes.md)
+                .focusRequester(focus),
+            iconModifier = Modifier.markySharedBounds(MarkySharedElement.SearchIcon, CircleShape),
+        )
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (state) {
                 SearchState.Idle -> CenteredEmptyState(

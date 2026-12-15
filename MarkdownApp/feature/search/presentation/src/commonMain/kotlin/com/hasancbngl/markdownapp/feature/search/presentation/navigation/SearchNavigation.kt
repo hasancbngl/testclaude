@@ -2,6 +2,7 @@ package com.hasancbngl.markdownapp.feature.search.presentation.navigation
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.hasancbngl.markdownapp.core.designsystem.animation.MarkyAnimatedDestination
 import com.hasancbngl.markdownapp.feature.search.presentation.search.SearchRoot
 import kotlinx.serialization.Serializable
 
@@ -14,6 +15,8 @@ fun NavGraphBuilder.searchGraph(
     onOpenNote: (id: Long) -> Unit,
 ) {
     composable<SearchRoute> {
-        SearchRoot(onBack = onBack, onOpenNote = onOpenNote)
+        MarkyAnimatedDestination(this) {
+            SearchRoot(onBack = onBack, onOpenNote = onOpenNote)
+        }
     }
 }

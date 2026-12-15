@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -38,6 +39,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hasancbngl.markdownapp.core.designsystem.animation.MarkySharedElement
+import com.hasancbngl.markdownapp.core.designsystem.animation.markySharedBounds
 import com.hasancbngl.markdownapp.core.designsystem.component.EmptyIllustration
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkyButton
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkyButtonSize
@@ -54,6 +57,7 @@ import com.hasancbngl.markdownapp.core.designsystem.component.MarkySectionHeader
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkySnackbar
 import com.hasancbngl.markdownapp.core.designsystem.component.PinTint
 import com.hasancbngl.markdownapp.core.designsystem.icon.MarkyIcons
+import com.hasancbngl.markdownapp.core.designsystem.theme.MarkyShapes
 import com.hasancbngl.markdownapp.core.designsystem.theme.MarkyTheme
 import com.hasancbngl.markdownapp.core.presentation.time.RelativeTime
 import com.hasancbngl.markdownapp.core.presentation.time.pinnedLabel
@@ -123,6 +127,7 @@ fun NotesListScreen(
         NotesList(
             state = state,
             listState = listState,
+            isScrolled = isScrolled,
             title = title,
             importLabel = importLabel,
             onNoteClick = onNoteClick,
@@ -134,7 +139,16 @@ fun NotesListScreen(
         Column(modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
             Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(colors.bg))
             MarkyCompactTopBar(title = title, visible = isScrolled) {
-                MarkyIconButton(MarkyIcons.Search, stringResource(Res.string.notes_search), onSearchClick)
+                MarkyIconButton(
+                    icon = MarkyIcons.Search,
+                    contentDescription = stringResource(Res.string.notes_search),
+                    onClick = onSearchClick,
+                    // Scrolled: the entry is gone, so this magnifier is the one that flies into Search.
+                    iconModifier = Modifier.markySharedBounds(
+                        MarkySharedElement.SearchIcon.takeIf { isScrolled },
+                        CircleShape,
+                    ),
+                )
                 MarkyIconButton(MarkyIcons.Import, importLabel, onImportClick)
             }
         }
@@ -170,6 +184,8 @@ private fun LazyListState.isScrolledPast(px: Int): Boolean =
 private fun NotesList(
     state: NotesListState,
     listState: LazyListState,
+    /** Decides which element morphs into Search: the entry, or the compact bar's magnifier. */
+    isScrolled: Boolean,
     title: String,
     importLabel: String,
     onNoteClick: (Long) -> Unit,
@@ -192,7 +208,13 @@ private fun NotesList(
             item(key = "search") {
                 MarkySearchEntry(
                     onClick = onSearchClick,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 18.dp),
+                    modifier = Modifier
+                        .padding(start = 16.dp, end = 16.dp, bottom = 18.dp)
+                        .markySharedBounds(MarkySharedElement.SearchField.takeUnless { isScrolled }, MarkyShapes.md),
+                    iconModifier = Modifier.markySharedBounds(
+                        MarkySharedElement.SearchIcon.takeUnless { isScrolled },
+                        CircleShape,
+                    ),
                 )
             }
             if (state.pinned.isNotEmpty()) {

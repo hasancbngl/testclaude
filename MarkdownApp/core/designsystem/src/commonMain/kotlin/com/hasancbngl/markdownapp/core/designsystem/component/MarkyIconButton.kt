@@ -50,6 +50,8 @@ fun MarkyIconButton(
     size: MarkyIconButtonSize = MarkyIconButtonSize.Standard,
     selected: Boolean = false,
     enabled: Boolean = true,
+    /** Applied to the icon glyph itself, e.g. to morph it into another screen's icon. */
+    iconModifier: Modifier = Modifier,
 ) {
     val colors = MarkyTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
@@ -86,7 +88,7 @@ fun MarkyIconButton(
         interactionSource = interactionSource,
         shape = shape,
     ) {
-        MarkyIcon(icon, contentDescription, tint = content, size = if (small) 20.dp else 24.dp)
+        MarkyIcon(icon, contentDescription, tint = content, size = if (small) 20.dp else 24.dp, modifier = iconModifier)
     }
 }
 

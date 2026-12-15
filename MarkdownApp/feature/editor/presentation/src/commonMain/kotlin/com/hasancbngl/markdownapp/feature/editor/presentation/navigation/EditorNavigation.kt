@@ -2,6 +2,7 @@ package com.hasancbngl.markdownapp.feature.editor.presentation.navigation
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.hasancbngl.markdownapp.core.designsystem.animation.MarkyAnimatedDestination
 import com.hasancbngl.markdownapp.feature.editor.presentation.note.NoteRoot
 import kotlinx.serialization.Serializable
 
@@ -14,6 +15,8 @@ data class NoteRoute(val id: Long, val startInEdit: Boolean = false)
 
 fun NavGraphBuilder.editorGraph(onBack: () -> Unit) {
     composable<NoteRoute> {
-        NoteRoot(onBack = onBack)
+        MarkyAnimatedDestination(this) {
+            NoteRoot(onBack = onBack)
+        }
     }
 }
