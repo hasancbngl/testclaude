@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- New-note button -->
+    <string name="ds_new_note">Yeni not</string>
+
+    <!-- Mode switch -->
+    <string name="ds_mode">Mod</string>
+    <string name="ds_mode_edit">Düzenle</string>
+    <string name="ds_mode_preview">Önizleme</string>
+
+    <!-- Search field -->
+    <string name="ds_search_placeholder">Notlarda ara</string>
+    <string name="ds_search_clear">Temizle</string>
+
+    <!-- Title field -->
+    <string name="ds_title_placeholder">Başlık</string>
+
+    <!-- Markdown editor -->
+    <string name="ds_editor_placeholder">Markdown ile yazmaya başlayın…</string>
+
+    <!-- Note cards -->
+    <string name="ds_untitled">Adsız</string>
+    <string name="ds_no_text_yet">Henüz metin yok</string>
+
+    <!-- Note meta -->
+    <string name="ds_saved">Kaydedildi</string>
+    <string name="ds_pinned">Sabitlendi</string>
+
+    <!-- Checkbox -->
+    <string name="ds_toggle_item">Öğeyi işaretle</string>
+
+    <!-- Formatting toolbar -->
+    <string name="ds_toolbar_formatting">Biçimlendirme</string>
+    <string name="ds_format_heading">Başlık</string>
+    <string name="ds_format_bold">Kalın</string>
+    <string name="ds_format_italic">İtalik</string>
+    <string name="ds_format_bulleted_list">Madde işaretli liste</string>
+    <string name="ds_format_numbered_list">Numaralı liste</string>
+    <string name="ds_format_checklist">Kontrol listesi</string>
+    <string name="ds_format_quote">Alıntı</string>
+    <string name="ds_format_code">Kod</string>
+    <string name="ds_format_link">Bağlantı</string>
+
+    <!-- Top bars -->
+    <string name="ds_back">Geri</string>
+    <string name="ds_more_actions">Diğer işlemler</string>
+
+    <!-- Code block -->
+    <string name="ds_code_language_fallback">kod</string>
+    <string name="ds_code_copy">Kopyala</string>
+    <string name="ds_code_copied">Kopyalandı</string>
+</resources>

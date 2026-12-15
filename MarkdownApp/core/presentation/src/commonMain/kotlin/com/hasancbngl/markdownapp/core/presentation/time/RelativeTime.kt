@@ -5,7 +5,10 @@ import com.hasancbngl.markdownapp.core.presentation.generated.resources.Res
 import com.hasancbngl.markdownapp.core.presentation.generated.resources.edited_hours_ago
 import com.hasancbngl.markdownapp.core.presentation.generated.resources.edited_just_now
 import com.hasancbngl.markdownapp.core.presentation.generated.resources.edited_minutes_ago
-import com.hasancbngl.markdownapp.core.presentation.generated.resources.edited_on
+import com.hasancbngl.markdownapp.core.presentation.generated.resources.date_month_day
+import com.hasancbngl.markdownapp.core.presentation.generated.resources.edited_on_date
+import com.hasancbngl.markdownapp.core.presentation.generated.resources.edited_on_weekday
+import com.hasancbngl.markdownapp.core.presentation.generated.resources.months_short
 import com.hasancbngl.markdownapp.core.presentation.generated.resources.edited_yesterday
 import com.hasancbngl.markdownapp.core.presentation.generated.resources.time_hours_ago_short
 import com.hasancbngl.markdownapp.core.presentation.generated.resources.time_hours_short
@@ -14,6 +17,8 @@ import com.hasancbngl.markdownapp.core.presentation.generated.resources.time_min
 import com.hasancbngl.markdownapp.core.presentation.generated.resources.time_minutes_short
 import com.hasancbngl.markdownapp.core.presentation.generated.resources.time_now
 import com.hasancbngl.markdownapp.core.presentation.generated.resources.time_yesterday
+import com.hasancbngl.markdownapp.core.presentation.generated.resources.weekdays_full
+import com.hasancbngl.markdownapp.core.presentation.generated.resources.weekdays_short
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -21,9 +26,8 @@ import kotlin.time.Instant
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.Month
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.format.DayOfWeekNames
-import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -82,22 +86,29 @@ fun RelativeTime.editedLabel(): String = when (this) {
     is RelativeTime.Minutes -> stringResource(Res.string.edited_minutes_ago, minutes)
     is RelativeTime.Hours -> stringResource(Res.string.edited_hours_ago, hours)
     RelativeTime.Yesterday -> stringResource(Res.string.edited_yesterday)
-    is RelativeTime.Weekday -> stringResource(Res.string.edited_on, weekdayName(dayOfWeek, short = false))
-    is RelativeTime.Date -> stringResource(Res.string.edited_on, dateLabel(month, day))
+    is RelativeTime.Weekday -> stringResource(Res.string.edited_on_weekday, weekdayLabel(dayOfWeek, short = false))
+    is RelativeTime.Date -> stringResource(Res.string.edited_on_date, dateLabel(month, day))
 }
 
 @Composable
 private fun RelativeTime.dayLabel(): String = when (this) {
-    is RelativeTime.Weekday -> weekdayName(dayOfWeek, short = true)
+    is RelativeTime.Weekday -> weekdayLabel(dayOfWeek, short = true)
     is RelativeTime.Date -> dateLabel(month, day)
     else -> stringResource(Res.string.time_yesterday)
 }
 
-internal fun weekdayName(dayOfWeek: DayOfWeek, short: Boolean): String {
-    val names = if (short) DayOfWeekNames.ENGLISH_ABBREVIATED else DayOfWeekNames.ENGLISH_FULL
-    return names.names[dayOfWeek.ordinal]
-}
+/** The weekday in the device language: "Mon"/"Monday", "Pzt"/"Pazartesi". */
+@Composable
+private fun weekdayLabel(dayOfWeek: DayOfWeek, short: Boolean): String =
+    weekdayName(dayOfWeek, stringArrayResource(if (short) Res.array.weekdays_short else Res.array.weekdays_full))
 
-/** "Dec 3" (designs → `toLocaleDateString('en-US', {month:'short', day:'numeric'})`). */
-internal fun dateLabel(month: Month, day: Int): String =
-    "${MonthNames.ENGLISH_ABBREVIATED.names[month.ordinal]} $day"
+/** "Dec 3" in English, "3 Ara" in Turkish (designs → `toLocaleDateString(…, {month:'short', day:'numeric'})`). */
+@Composable
+private fun dateLabel(month: Month, day: Int): String =
+    stringResource(Res.string.date_month_day, monthName(month, stringArrayResource(Res.array.months_short)), day)
+
+/** Picks [dayOfWeek] from Monday-first [names]. */
+internal fun weekdayName(dayOfWeek: DayOfWeek, names: List<String>): String = names[dayOfWeek.ordinal]
+
+/** Picks [month] from January-first [names]. */
+internal fun monthName(month: Month, names: List<String>): String = names[month.ordinal]

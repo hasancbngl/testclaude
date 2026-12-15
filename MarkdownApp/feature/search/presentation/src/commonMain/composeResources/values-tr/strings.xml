@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Results -->
+    <string name="search_title_matches">Başlık eşleşmeleri</string>
+    <string name="search_text_matches">Metin eşleşmeleri</string>
+
+    <!-- Empty states -->
+    <string name="search_start_title">Tüm notlarınızda arayın</string>
+    <string name="search_start_body">Tüm başlıklarda ve notlarda aramak için bir kelime yazın. Başlık eşleşmeleri önce gösterilir.</string>
+    <string name="search_none_title">“%1$s” için sonuç yok</string>
+    <string name="search_none_body">Yazımı kontrol edin veya daha kısa bir kelime deneyin.</string>
+</resources>

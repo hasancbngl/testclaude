@@ -10,6 +10,7 @@ import assertk.assertions.isFalse
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import com.hasancbngl.markdownapp.core.domain.locale.AppLanguage
 import com.hasancbngl.markdownapp.core.domain.note.Note
 import com.hasancbngl.markdownapp.core.domain.preferences.FirstLaunchPreferences
 import com.hasancbngl.markdownapp.core.domain.util.DataError
@@ -80,7 +81,7 @@ class NotesListViewModelTest {
         importNote = ImportNote(data),
         seedSampleNotes = SeedSampleNotes(data, preferences, object : Clock {
             override fun now() = now
-        }),
+        }, deviceLanguage = { AppLanguage.English }),
         ticker = NowTicker { clock },
         timeZone = TimeZone.UTC,
         previewDispatcher = dispatcher,
@@ -121,7 +122,7 @@ class NotesListViewModelTest {
                     current += 1.seconds
                     return current
                 }
-            }),
+            }, deviceLanguage = { AppLanguage.English }),
             ticker = NowTicker { kotlinx.coroutines.flow.flow { emit(current) } },
             timeZone = TimeZone.UTC,
             previewDispatcher = dispatcher,

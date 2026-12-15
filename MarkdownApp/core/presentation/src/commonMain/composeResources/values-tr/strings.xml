@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Note card chip -->
+    <string name="time_now">Şimdi</string>
+    <string name="time_minutes_short">%1$d dk</string>
+    <string name="time_hours_short">%1$d sa</string>
+    <string name="time_yesterday">Dün</string>
+
+    <!-- Pinned card -->
+    <string name="time_just_now">Az önce</string>
+    <string name="time_minutes_ago_short">%1$d dk önce</string>
+    <string name="time_hours_ago_short">%1$d sa önce</string>
+
+    <!-- Note meta line -->
+    <string name="edited_just_now">Az önce düzenlendi</string>
+    <string name="edited_minutes_ago">%1$d dk önce düzenlendi</string>
+    <string name="edited_hours_ago">%1$d sa önce düzenlendi</string>
+    <string name="edited_yesterday">Dün düzenlendi</string>
+    <string name="edited_on_weekday">%1$s günü düzenlendi</string>
+    <string name="edited_on_date">%1$s tarihinde düzenlendi</string>
+
+    <!-- Day and month names. Monday first. -->
+    <string-array name="weekdays_short">
+        <item>Pzt</item>
+        <item>Sal</item>
+        <item>Çar</item>
+        <item>Per</item>
+        <item>Cum</item>
+        <item>Cmt</item>
+        <item>Paz</item>
+    </string-array>
+    <string-array name="weekdays_full">
+        <item>Pazartesi</item>
+        <item>Salı</item>
+        <item>Çarşamba</item>
+        <item>Perşembe</item>
+        <item>Cuma</item>
+        <item>Cumartesi</item>
+        <item>Pazar</item>
+    </string-array>
+    <string-array name="months_short">
+        <item>Oca</item>
+        <item>Şub</item>
+        <item>Mar</item>
+        <item>Nis</item>
+        <item>May</item>
+        <item>Haz</item>
+        <item>Tem</item>
+        <item>Ağu</item>
+        <item>Eyl</item>
+        <item>Eki</item>
+        <item>Kas</item>
+        <item>Ara</item>
+    </string-array>
+    <!-- %1$s is a short month name, %2$d the day: "3 Ara". -->
+    <string name="date_month_day">%2$d %1$s</string>
+</resources>

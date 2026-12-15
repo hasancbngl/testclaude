@@ -60,10 +60,16 @@ class RelativeTimeTest {
     }
 
     @Test
-    fun `english names for weekdays and dates`() {
-        assertThat(weekdayName(DayOfWeek.MONDAY, short = true)).isEqualTo("Mon")
-        assertThat(weekdayName(DayOfWeek.SUNDAY, short = false)).isEqualTo("Sunday")
-        assertThat(dateLabel(Month.DECEMBER, 3)).isEqualTo("Dec 3")
-        assertThat(dateLabel(Month.JANUARY, 31)).isEqualTo("Jan 31")
+    fun `weekdays map onto a Monday-first name list`() {
+        val names = listOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
+        assertThat(weekdayName(DayOfWeek.MONDAY, names)).isEqualTo("Pzt")
+        assertThat(weekdayName(DayOfWeek.SUNDAY, names)).isEqualTo("Paz")
+    }
+
+    @Test
+    fun `months map onto a January-first name list`() {
+        val names = listOf("Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara")
+        assertThat(monthName(Month.JANUARY, names)).isEqualTo("Oca")
+        assertThat(monthName(Month.DECEMBER, names)).isEqualTo("Ara")
     }
 }

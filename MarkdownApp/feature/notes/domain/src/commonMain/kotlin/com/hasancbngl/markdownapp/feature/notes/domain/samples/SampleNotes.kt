@@ -1,5 +1,6 @@
 package com.hasancbngl.markdownapp.feature.notes.domain.samples
 
+import com.hasancbngl.markdownapp.core.domain.locale.AppLanguage
 import com.hasancbngl.markdownapp.core.domain.note.NoteDraft
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -152,8 +153,14 @@ internal val SAMPLE_NOTES = listOf(
     ),
 )
 
-/** The sample notes as drafts, created and last edited [SampleNote.editedAgo] before [now]. */
-internal fun sampleNoteDrafts(now: Instant): List<NoteDraft> = SAMPLE_NOTES.map { sample ->
+/** The sample notes for [language]. */
+internal fun sampleNotes(language: AppLanguage): List<SampleNote> = when (language) {
+    AppLanguage.English -> SAMPLE_NOTES
+    AppLanguage.Turkish -> SAMPLE_NOTES_TR
+}
+
+/** The sample notes in [language] as drafts, created and last edited [SampleNote.editedAgo] before [now]. */
+internal fun sampleNoteDrafts(now: Instant, language: AppLanguage): List<NoteDraft> = sampleNotes(language).map { sample ->
     val edited = now - sample.editedAgo
     NoteDraft(
         title = sample.title,

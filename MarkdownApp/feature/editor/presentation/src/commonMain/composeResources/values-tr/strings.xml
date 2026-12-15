@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Note screen overflow menu -->
+    <string name="note_pin">En üste sabitle</string>
+    <string name="note_unpin">Sabitlemeyi kaldır</string>
+    <string name="note_export">.md olarak dışa aktar</string>
+    <string name="note_delete">Notu sil</string>
+
+    <!-- Delete confirmation -->
+    <string name="note_delete_title">“%1$s” silinsin mi?</string>
+    <string name="note_delete_body">Bu not bu cihazdan kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
+    <string name="note_delete_cancel">Vazgeç</string>
+    <string name="note_delete_confirm">Sil</string>
+
+    <!-- Export: a blank title exports as Adsız.md -->
+    <string name="note_untitled">Adsız</string>
+    <string name="note_export_error">“%1$s” dışa aktarılamadı.</string>
+
+    <!-- Empty preview -->
+    <string name="note_preview_empty_title">Henüz önizlenecek bir şey yok</string>
+    <string name="note_preview_empty_body">Düzenle moduna geçip bir şeyler yazın. Başlıklar, listeler ve kontrol listeleri burada görünür.</string>
+    <string name="note_start_writing">Yazmaya başla</string>
+</resources>

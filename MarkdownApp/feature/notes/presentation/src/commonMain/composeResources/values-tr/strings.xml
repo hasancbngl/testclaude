@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Import snackbar. %1$s is the picked file name. -->
+    <string name="import_error_not_markdown">“%1$s” içe aktarılamadı. Yalnızca .md dosyaları desteklenir.</string>
+    <string name="import_error_generic">“%1$s” içe aktarılamadı.</string>
+
+    <!-- Notes list -->
+    <string name="notes_title">Notlar</string>
+    <string name="notes_pinned">Sabitlenenler</string>
+    <string name="notes_recent">Son notlar</string>
+    <string name="notes_import">.md dosyası içe aktar</string>
+    <string name="notes_search">Ara</string>
+    <string name="notes_try_again">Tekrar dene</string>
+    <string name="notes_empty_title">Henüz not yok</string>
+    <!-- %1$s is notes_empty_new_note, shown in bold. -->
+    <string name="notes_empty_body">Yazmaya başlamak için %1$s düğmesine dokunun ya da başka bir uygulamadan bir not getirin.</string>
+    <string name="notes_empty_new_note">Yeni not</string>
+</resources>
