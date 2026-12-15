@@ -56,7 +56,7 @@ internal val SAMPLE_NOTES_TR = listOf(
             - [x] Şarj aleti
             - [ ] Güneş kremi
 
-            ## 1. gün
+            ## İlk gün
             1. Alfama yürüyüşü
             2. 28 numaralı tramvayla Graça'ya
             3. Manteigaria'da pastéis de nata
