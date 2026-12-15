@@ -8,6 +8,7 @@ kotlin {
             implementation(projects.core.domain)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.jetbrains.lifecycle.runtime.compose)
+            api(libs.kotlinx.datetime)
         }
     }
 }

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Time since the last edit (designs → app.js `ago`, pinned card time, `agoLong`). -->
+    <!-- Note card chip -->
+    <string name="time_now">Now</string>
+    <string name="time_minutes_short">%1$dm</string>
+    <string name="time_hours_short">%1$dh</string>
+    <string name="time_yesterday">Yesterday</string>
+
+    <!-- Pinned card -->
+    <string name="time_just_now">Just now</string>
+    <string name="time_minutes_ago_short">%1$dm ago</string>
+    <string name="time_hours_ago_short">%1$dh ago</string>
+
+    <!-- Note meta line -->
+    <string name="edited_just_now">Edited just now</string>
+    <string name="edited_minutes_ago">Edited %1$d min ago</string>
+    <string name="edited_hours_ago">Edited %1$d h ago</string>
+    <string name="edited_yesterday">Edited yesterday</string>
+    <!-- %1$s is a weekday ("Monday") or a date ("Dec 3"). -->
+    <string name="edited_on">Edited on %1$s</string>
+</resources>
