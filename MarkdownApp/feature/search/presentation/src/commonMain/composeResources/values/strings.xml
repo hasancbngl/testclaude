@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Results (designs → Search result · Grouping) -->
+    <string name="search_title_matches">Title matches</string>
+    <string name="search_text_matches">Text matches</string>
+
+    <!-- Empty states (designs → Empty states · search) -->
+    <string name="search_start_title">Search all your notes</string>
+    <string name="search_start_body">Type a word to look through every title and note. Title matches show first.</string>
+    <string name="search_none_title">No results for “%1$s”</string>
+    <string name="search_none_body">Check the spelling or try a shorter word.</string>
+</resources>

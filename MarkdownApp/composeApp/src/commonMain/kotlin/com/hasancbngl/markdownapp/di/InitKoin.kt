@@ -6,6 +6,8 @@ import com.hasancbngl.markdownapp.core.presentation.di.corePresentationModule
 import com.hasancbngl.markdownapp.feature.editor.presentation.di.editorPresentationModule
 import com.hasancbngl.markdownapp.feature.notes.domain.di.notesDomainModule
 import com.hasancbngl.markdownapp.feature.notes.presentation.di.notesPresentationModule
+import com.hasancbngl.markdownapp.feature.search.domain.di.searchDomainModule
+import com.hasancbngl.markdownapp.feature.search.presentation.di.searchPresentationModule
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
 
@@ -22,6 +24,8 @@ fun initKoin(config: KoinAppDeclaration? = null) {
             notesDomainModule,
             notesPresentationModule,
             editorPresentationModule,
+            searchDomainModule,
+            searchPresentationModule,
         )
     }
 }

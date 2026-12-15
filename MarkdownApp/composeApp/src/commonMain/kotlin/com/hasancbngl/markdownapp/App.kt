@@ -11,6 +11,8 @@ import com.hasancbngl.markdownapp.feature.editor.presentation.navigation.NoteRou
 import com.hasancbngl.markdownapp.feature.editor.presentation.navigation.editorGraph
 import com.hasancbngl.markdownapp.feature.notes.presentation.navigation.NotesListRoute
 import com.hasancbngl.markdownapp.feature.notes.presentation.navigation.notesGraph
+import com.hasancbngl.markdownapp.feature.search.presentation.navigation.SearchRoute
+import com.hasancbngl.markdownapp.feature.search.presentation.navigation.searchGraph
 
 /**
  * App entry point shared by Android and iOS: the Marky theme (following the system light/dark
@@ -27,10 +29,13 @@ fun App() {
         ) {
             notesGraph(
                 onOpenNote = { id, startInEdit -> navController.navigate(NoteRoute(id, startInEdit)) },
-                // Search is built in its own batch.
-                onSearchClick = {},
+                onSearchClick = { navController.navigate(SearchRoute) },
             )
             editorGraph(onBack = { navController.navigateUp() })
+            searchGraph(
+                onBack = { navController.navigateUp() },
+                onOpenNote = { id -> navController.navigate(NoteRoute(id)) },
+            )
         }
     }
 }
