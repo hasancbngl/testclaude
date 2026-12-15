@@ -10,6 +10,7 @@ kotlin {
             implementation(projects.core.database)
             implementation(projects.core.presentation)
             implementation(projects.core.designsystem)
+            implementation(projects.core.markdown)
 
             implementation(projects.feature.notes.domain)
             implementation(projects.feature.notes.data)
