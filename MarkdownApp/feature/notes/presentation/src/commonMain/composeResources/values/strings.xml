@@ -5,4 +5,16 @@
     <string name="import_error_not_markdown">Couldn’t import “%1$s”. Only .md files are supported.</string>
     <!-- Not in the design; approved by the user for unreadable files and failed saves. -->
     <string name="import_error_generic">Couldn’t import “%1$s”.</string>
+
+    <!-- Notes list (designs → Notes list) -->
+    <string name="notes_title">Notes</string>
+    <string name="notes_pinned">Pinned</string>
+    <string name="notes_recent">Recent</string>
+    <string name="notes_import">Import .md file</string>
+    <string name="notes_search">Search</string>
+    <string name="notes_try_again">Try again</string>
+    <string name="notes_empty_title">No notes yet</string>
+    <!-- %1$s is notes_empty_new_note, shown in bold. -->
+    <string name="notes_empty_body">Tap %1$s to start writing, or bring one in from another app.</string>
+    <string name="notes_empty_new_note">New note</string>
 </resources>

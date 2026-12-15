@@ -6,6 +6,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.feature.notes.domain)
+            implementation(projects.core.markdown)
             implementation(libs.kotlinx.coroutines.core)
         }
         androidMain.dependencies {
