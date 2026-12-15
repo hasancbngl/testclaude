@@ -4,6 +4,13 @@
     <string name="note_pin">Pin to top</string>
     <string name="note_unpin">Unpin</string>
     <string name="note_export">Export as .md</string>
+    <string name="note_delete">Delete note</string>
+
+    <!-- Delete confirmation (designs → Dialog) -->
+    <string name="note_delete_title">Delete “%1$s”?</string>
+    <string name="note_delete_body">This note will be permanently removed from this device. This can't be undone.</string>
+    <string name="note_delete_cancel">Cancel</string>
+    <string name="note_delete_confirm">Delete</string>
 
     <!-- Export (designs → prototype: a blank title exports as Untitled.md) -->
     <string name="note_untitled">Untitled</string>

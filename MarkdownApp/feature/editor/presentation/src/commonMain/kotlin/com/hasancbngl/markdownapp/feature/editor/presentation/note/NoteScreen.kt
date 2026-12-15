@@ -40,7 +40,9 @@ import com.hasancbngl.markdownapp.core.designsystem.component.MarkyButtonSize
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkyButtonVariant
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkyEmptyState
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkyFormattingToolbar
+import com.hasancbngl.markdownapp.core.designsystem.component.MarkyDialog
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkyMarkdownEditor
+import com.hasancbngl.markdownapp.core.designsystem.component.MarkyMenuDivider
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkyMenuItem
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkyNoteMode
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkyNoteTopBar
@@ -61,6 +63,11 @@ import com.hasancbngl.markdownapp.feature.editor.domain.export.exportFileName
 import com.hasancbngl.markdownapp.feature.editor.domain.format.FormatAction
 import com.hasancbngl.markdownapp.feature.editor.presentation.export.rememberMarkdownFileExporter
 import com.hasancbngl.markdownapp.feature.editor.presentation.generated.resources.Res
+import com.hasancbngl.markdownapp.feature.editor.presentation.generated.resources.note_delete
+import com.hasancbngl.markdownapp.feature.editor.presentation.generated.resources.note_delete_body
+import com.hasancbngl.markdownapp.feature.editor.presentation.generated.resources.note_delete_cancel
+import com.hasancbngl.markdownapp.feature.editor.presentation.generated.resources.note_delete_confirm
+import com.hasancbngl.markdownapp.feature.editor.presentation.generated.resources.note_delete_title
 import com.hasancbngl.markdownapp.feature.editor.presentation.generated.resources.note_export
 import com.hasancbngl.markdownapp.feature.editor.presentation.generated.resources.note_export_error
 import com.hasancbngl.markdownapp.feature.editor.presentation.generated.resources.note_pin
@@ -144,6 +151,13 @@ fun NoteScreen(
                         icon = MarkyIcons.Export,
                         onClick = { onAction(NoteAction.OnExportClick) },
                     )
+                    MarkyMenuDivider()
+                    MarkyMenuItem(
+                        text = stringResource(Res.string.note_delete),
+                        icon = MarkyIcons.Trash,
+                        onClick = { onAction(NoteAction.OnDeleteClick) },
+                        danger = true,
+                    )
                 }
             },
         )
@@ -194,6 +208,23 @@ fun NoteScreen(
             )
         }
     }
+
+    if (state.isDeleteDialogOpen) {
+        DeleteDialog(noteTitle = title.text.toString(), onAction = onAction)
+    }
+}
+
+/** designs → `dialog()`: names the note, with "Untitled" for a blank title. */
+@Composable
+private fun DeleteDialog(noteTitle: String, onAction: (NoteAction) -> Unit) {
+    MarkyDialog(
+        title = stringResource(Res.string.note_delete_title, noteTitle.ifBlank { stringResource(Res.string.note_untitled) }),
+        body = stringResource(Res.string.note_delete_body),
+        dismissText = stringResource(Res.string.note_delete_cancel),
+        confirmText = stringResource(Res.string.note_delete_confirm),
+        onDismissRequest = { onAction(NoteAction.OnDeleteDismiss) },
+        onConfirm = { onAction(NoteAction.OnDeleteConfirm) },
+    )
 }
 
 @Composable
@@ -313,6 +344,12 @@ private fun NoteMenuPreview() {
 @Composable
 private fun NoteExportFailedPreview() {
     NotePreviewContent(NoteState(edited = RelativeTime.Hours(1), exportFailedTitle = "Trip to Lisbon"), "Trip to Lisbon", PREVIEW_BODY)
+}
+
+@Preview(name = "Delete confirmation", widthDp = 360, heightDp = 760)
+@Composable
+private fun NoteDeletePreview() {
+    NotePreviewContent(NoteState(edited = RelativeTime.Hours(3), isDeleteDialogOpen = true), "Trip to Lisbon", PREVIEW_BODY)
 }
 
 @Preview(name = "Dark · preview", widthDp = 360, heightDp = 1100)

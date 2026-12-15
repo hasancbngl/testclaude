@@ -19,6 +19,7 @@ class FakeNoteLocalDataSource(initial: List<Note>) : NoteLocalDataSource {
     var editedAt: Instant = Instant.parse("2026-12-15T12:00:00Z")
     var updateError: DataError.Local? = null
     var pinError: DataError.Local? = null
+    var deleteError: DataError.Local? = null
 
     val updates = mutableListOf<Pair<String, String>>()
     val deleted = mutableListOf<Long>()
@@ -58,6 +59,7 @@ class FakeNoteLocalDataSource(initial: List<Note>) : NoteLocalDataSource {
     }
 
     override suspend fun deleteNote(id: Long): EmptyResult<DataError.Local> {
+        deleteError?.let { return Result.Error(it) }
         deleted += id
         notes.value = notes.value.filterNot { it.id == id }
         return Result.Success(Unit)

@@ -434,6 +434,101 @@ class NoteViewModelTest {
         assertThat(vm.state.value.exportFailedTitle).isNull()
     }
 
+    // ---- Delete ----
+
+    @Test
+    fun `delete asks first and closes the menu without deleting`() = runTest {
+        val data = FakeNoteLocalDataSource(listOf(note()))
+        val vm = viewModel(data)
+        vm.onAction(NoteAction.OnMoreClick)
+        vm.onAction(NoteAction.OnDeleteClick)
+        assertThat(vm.state.value.isDeleteDialogOpen).isTrue()
+        assertThat(vm.state.value.isMenuOpen).isFalse()
+        assertThat(data.deleted).isEmpty()
+    }
+
+    @Test
+    fun `cancelling the dialog keeps the note`() = runTest {
+        val data = FakeNoteLocalDataSource(listOf(note()))
+        val vm = viewModel(data)
+        vm.onAction(NoteAction.OnDeleteClick)
+        vm.onAction(NoteAction.OnDeleteDismiss)
+        assertThat(vm.state.value.isDeleteDialogOpen).isFalse()
+        assertThat(data.deleted).isEmpty()
+    }
+
+    @Test
+    fun `confirming deletes the note and leaves the screen exactly once`() = runTest {
+        val data = FakeNoteLocalDataSource(listOf(note()))
+        val vm = viewModel(data)
+        vm.events.test {
+            vm.onAction(NoteAction.OnDeleteClick)
+            vm.onAction(NoteAction.OnDeleteConfirm)
+            // The stored note disappearing must not send a second NoteGone (it would pop twice).
+            assertThat(awaitItem()).isEqualTo(NoteEvent.NoteGone)
+            expectNoEvents()
+        }
+        assertThat(data.deleted).containsExactly(1L)
+    }
+
+    @Test
+    fun `a double tap on Delete deletes once`() = runTest {
+        val data = FakeNoteLocalDataSource(listOf(note()))
+        val vm = viewModel(data)
+        vm.onAction(NoteAction.OnDeleteClick)
+        vm.onAction(NoteAction.OnDeleteConfirm)
+        vm.onAction(NoteAction.OnDeleteConfirm)
+        assertThat(data.deleted).containsExactly(1L)
+    }
+
+    @Test
+    fun `a confirm without the dialog open deletes nothing`() = runTest {
+        val data = FakeNoteLocalDataSource(listOf(note()))
+        viewModel(data).onAction(NoteAction.OnDeleteConfirm)
+        assertThat(data.deleted).isEmpty()
+    }
+
+    @Test
+    fun `a failed delete closes the dialog and stays on the note and keeps saving`() = runTest {
+        val data = FakeNoteLocalDataSource(listOf(note())).apply { deleteError = DataError.Local.UNKNOWN }
+        val vm = viewModel(data)
+        vm.events.test {
+            vm.onAction(NoteAction.OnDeleteClick)
+            vm.onAction(NoteAction.OnDeleteConfirm)
+            expectNoEvents()
+        }
+        assertThat(vm.state.value.isDeleteDialogOpen).isFalse()
+        type(vm.body, "still here")
+        advanceTimeBy(401.milliseconds)
+        assertThat(data.updates.last()).isEqualTo("Trip" to "still here")
+    }
+
+    @Test
+    fun `an autosave still pending when the note is deleted writes nothing`() = runTest {
+        val data = FakeNoteLocalDataSource(listOf(note()))
+        val vm = viewModel(data)
+        type(vm.body, "typed just before deleting")
+        vm.onAction(NoteAction.OnDeleteClick)
+        vm.onAction(NoteAction.OnDeleteConfirm)
+        advanceTimeBy(1.seconds)
+        assertThat(data.updates).isEmpty()
+    }
+
+    @Test
+    fun `leaving after a delete neither saves nor deletes again`() = runTest {
+        listOf("Trip" to "typed", "" to "").forEach { (title, body) ->
+            val data = FakeNoteLocalDataSource(listOf(note()))
+            val vm = viewModel(data)
+            type(vm.title, title)
+            type(vm.body, body)
+            vm.onAction(NoteAction.OnDeleteClick)
+            vm.onAction(NoteAction.OnDeleteConfirm)
+            leave(vm)
+            assertThat(data.updates, name = "title=\"$title\"").isEmpty()
+            assertThat(data.deleted, name = "title=\"$title\"").containsExactly(1L)
+        }
+    }
+
     @Test
     fun `toolbar formats map one to one onto the design's buttons`() {
         FormatAction.entries.forEach { assertThat(it.toDesign().toDomain()).isEqualTo(it) }

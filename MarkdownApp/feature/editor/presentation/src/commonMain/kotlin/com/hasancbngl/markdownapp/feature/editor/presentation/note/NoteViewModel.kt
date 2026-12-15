@@ -66,6 +66,9 @@ class NoteViewModel(
     private var editedAt: Instant? = null
     private var now: Instant? = null
     private var snackbarTimeout: Job? = null
+    /** Set once the user confirmed deleting; nothing is saved after that. */
+    private var isDeleted = false
+    private var isGone = false
 
     init {
         viewModelScope.launch { load() }
@@ -80,7 +83,7 @@ class NoteViewModel(
         val note = when (val result = notes.getNote(noteId)) {
             is Result.Success -> result.data
             is Result.Error -> {
-                _events.send(NoteEvent.NoteGone)
+                leaveScreen()
                 return
             }
         }
@@ -104,7 +107,7 @@ class NoteViewModel(
     private fun observeNote() = viewModelScope.launch {
         notes.observeNote(noteId).collect { note ->
             if (note == null) {
-                _events.send(NoteEvent.NoteGone)
+                leaveScreen()
                 return@collect
             }
             editedAt = note.updatedAt
@@ -158,6 +161,9 @@ class NoteViewModel(
             NoteAction.OnExportClick -> export()
             is NoteAction.OnExportResult -> onExportResult(action.result)
             NoteAction.OnSnackbarDismiss -> hideSnackbar()
+            NoteAction.OnDeleteClick -> _state.update { it.copy(isMenuOpen = false, isDeleteDialogOpen = true) }
+            NoteAction.OnDeleteDismiss -> _state.update { it.copy(isDeleteDialogOpen = false) }
+            NoteAction.OnDeleteConfirm -> delete()
         }
     }
 
@@ -227,8 +233,30 @@ class NoteViewModel(
         _state.update { it.copy(exportFailedTitle = null) }
     }
 
+    private fun delete() {
+        if (!_state.value.isDeleteDialogOpen || isDeleted) return
+        isDeleted = true
+        viewModelScope.launch {
+            when (notes.deleteNote(noteId)) {
+                is Result.Success -> leaveScreen()
+                is Result.Error -> {
+                    // Nothing was deleted: the note stays open and keeps saving.
+                    isDeleted = false
+                    _state.update { it.copy(isDeleteDialogOpen = false) }
+                }
+            }
+        }
+    }
+
+    /** Both a confirmed delete and the stored note disappearing end here; only the first counts. */
+    private suspend fun leaveScreen() {
+        if (isGone) return
+        isGone = true
+        _events.send(NoteEvent.NoteGone)
+    }
+
     private suspend fun save(current: Pair<String, String>) {
-        if (saved == null || current == saved) return
+        if (saved == null || current == saved || isDeleted) return
         notes.updateNote(noteId, title = current.first, content = current.second)
             .onSuccess { saved = current }
     }
@@ -239,7 +267,7 @@ class NoteViewModel(
      * [viewModelScope] is already cancelled.
      */
     override fun onCleared() {
-        if (saved == null) return
+        if (saved == null || isDeleted) return
         val current = title.text.toString() to body.text.toString()
         applicationScope.launch {
             if (current.first.isBlank() && current.second.isBlank()) {

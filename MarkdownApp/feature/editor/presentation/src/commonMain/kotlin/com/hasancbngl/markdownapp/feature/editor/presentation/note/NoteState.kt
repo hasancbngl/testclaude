@@ -24,6 +24,7 @@ data class NoteState(
     val bodyFocusRequest: Int = 0,
     /** The title of the note whose export failed, while that snackbar shows. */
     val exportFailedTitle: String? = null,
+    val isDeleteDialogOpen: Boolean = false,
 )
 
 sealed interface NoteAction {
@@ -37,10 +38,13 @@ sealed interface NoteAction {
     data object OnExportClick : NoteAction
     data class OnExportResult(val result: ExportResult) : NoteAction
     data object OnSnackbarDismiss : NoteAction
+    data object OnDeleteClick : NoteAction
+    data object OnDeleteDismiss : NoteAction
+    data object OnDeleteConfirm : NoteAction
 }
 
 sealed interface NoteEvent {
-    /** The note doesn't exist (any more); leave the screen. */
+    /** The note doesn't exist (any more), or the user deleted it; leave the screen. Sent once. */
     data object NoteGone : NoteEvent
 
     /** Hand the note, as last saved, to the system exporter. */
