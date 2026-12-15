@@ -37,6 +37,7 @@ include(":core:data")
 include(":core:database")
 include(":core:presentation")
 include(":core:designsystem")
+include(":core:markdown")
 
 include(":feature:notes:domain")
 include(":feature:notes:data")
