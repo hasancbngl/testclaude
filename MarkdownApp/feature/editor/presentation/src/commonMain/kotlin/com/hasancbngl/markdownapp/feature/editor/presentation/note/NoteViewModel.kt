@@ -17,10 +17,14 @@ import com.hasancbngl.markdownapp.core.presentation.time.relativeTime
 import com.hasancbngl.markdownapp.feature.editor.domain.format.TextSelection
 import com.hasancbngl.markdownapp.feature.editor.domain.format.activeFormats
 import com.hasancbngl.markdownapp.feature.editor.domain.format.applyFormat
+import com.hasancbngl.markdownapp.feature.editor.presentation.export.ExportResult
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,6 +65,7 @@ class NoteViewModel(
     private var saved: Pair<String, String>? = null
     private var editedAt: Instant? = null
     private var now: Instant? = null
+    private var snackbarTimeout: Job? = null
 
     init {
         viewModelScope.launch { load() }
@@ -150,6 +155,9 @@ class NoteViewModel(
             NoteAction.OnMoreClick -> _state.update { it.copy(isMenuOpen = !it.isMenuOpen) }
             NoteAction.OnMenuDismiss -> _state.update { it.copy(isMenuOpen = false) }
             NoteAction.OnPinClick -> togglePin()
+            NoteAction.OnExportClick -> export()
+            is NoteAction.OnExportResult -> onExportResult(action.result)
+            NoteAction.OnSnackbarDismiss -> hideSnackbar()
         }
     }
 
@@ -192,6 +200,33 @@ class NoteViewModel(
         }
     }
 
+    private fun export() {
+        hideSnackbar()
+        _state.update { it.copy(isMenuOpen = false) }
+        if (saved == null) return
+        val current = title.text.toString() to body.text.toString()
+        viewModelScope.launch {
+            // The exported file and the stored note are the same text.
+            save(current)
+            _events.send(NoteEvent.Export(title = current.first, content = current.second))
+        }
+    }
+
+    private fun onExportResult(result: ExportResult) {
+        if (result != ExportResult.Failed) return
+        _state.update { it.copy(exportFailedTitle = title.text.toString()) }
+        snackbarTimeout?.cancel()
+        snackbarTimeout = viewModelScope.launch {
+            delay(SNACKBAR_DURATION)
+            _state.update { it.copy(exportFailedTitle = null) }
+        }
+    }
+
+    private fun hideSnackbar() {
+        snackbarTimeout?.cancel()
+        _state.update { it.copy(exportFailedTitle = null) }
+    }
+
     private suspend fun save(current: Pair<String, String>) {
         if (saved == null || current == saved) return
         notes.updateNote(noteId, title = current.first, content = current.second)
@@ -223,5 +258,6 @@ class NoteViewModel(
         const val KEY_START_IN_EDIT = "startInEdit"
         private const val KEY_MODE = "mode"
         private val AUTOSAVE_DELAY = 400.milliseconds
+        private val SNACKBAR_DURATION = 4.seconds
     }
 }

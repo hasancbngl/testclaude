@@ -2,6 +2,7 @@ package com.hasancbngl.markdownapp.feature.editor.presentation.note
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -46,6 +47,7 @@ import com.hasancbngl.markdownapp.core.designsystem.component.MarkyNoteTopBar
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkyOverflowMenu
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkyPinnedChip
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkySavedIndicator
+import com.hasancbngl.markdownapp.core.designsystem.component.MarkySnackbar
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkyText
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkyTitleField
 import com.hasancbngl.markdownapp.core.designsystem.icon.MarkyIcons
@@ -54,13 +56,19 @@ import com.hasancbngl.markdownapp.core.markdown.MarkdownParser
 import com.hasancbngl.markdownapp.core.presentation.time.RelativeTime
 import com.hasancbngl.markdownapp.core.presentation.time.editedLabel
 import com.hasancbngl.markdownapp.core.presentation.util.ObserveAsEvents
+import com.hasancbngl.markdownapp.feature.editor.domain.export.exportBytes
+import com.hasancbngl.markdownapp.feature.editor.domain.export.exportFileName
 import com.hasancbngl.markdownapp.feature.editor.domain.format.FormatAction
+import com.hasancbngl.markdownapp.feature.editor.presentation.export.rememberMarkdownFileExporter
 import com.hasancbngl.markdownapp.feature.editor.presentation.generated.resources.Res
+import com.hasancbngl.markdownapp.feature.editor.presentation.generated.resources.note_export
+import com.hasancbngl.markdownapp.feature.editor.presentation.generated.resources.note_export_error
 import com.hasancbngl.markdownapp.feature.editor.presentation.generated.resources.note_pin
 import com.hasancbngl.markdownapp.feature.editor.presentation.generated.resources.note_preview_empty_body
 import com.hasancbngl.markdownapp.feature.editor.presentation.generated.resources.note_preview_empty_title
 import com.hasancbngl.markdownapp.feature.editor.presentation.generated.resources.note_start_writing
 import com.hasancbngl.markdownapp.feature.editor.presentation.generated.resources.note_unpin
+import com.hasancbngl.markdownapp.feature.editor.presentation.generated.resources.note_untitled
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -71,9 +79,12 @@ fun NoteRoot(
     viewModel: NoteViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val exporter = rememberMarkdownFileExporter { result -> viewModel.onAction(NoteAction.OnExportResult(result)) }
+    val untitled = stringResource(Res.string.note_untitled)
     ObserveAsEvents(viewModel.events) { event ->
         when (event) {
             NoteEvent.NoteGone -> onBack()
+            is NoteEvent.Export -> exporter.export(exportFileName(event.title, untitled), exportBytes(event.content))
         }
     }
 
@@ -128,31 +139,48 @@ fun NoteScreen(
                         icon = if (state.isPinned) MarkyIcons.PinOff else MarkyIcons.Pin,
                         onClick = { onAction(NoteAction.OnPinClick) },
                     )
+                    MarkyMenuItem(
+                        text = stringResource(Res.string.note_export),
+                        icon = MarkyIcons.Export,
+                        onClick = { onAction(NoteAction.OnExportClick) },
+                    )
                 }
             },
         )
 
-        Column(modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-            MarkyTitleField(
-                state = title,
-                modifier = Modifier
-                    .padding(start = 20.dp, top = 10.dp, end = 20.dp, bottom = 2.dp)
-                    .onFocusChanged { onAction(NoteAction.OnTitleFocusChange(it.isFocused)) },
-            )
-            NoteMeta(isPinned = state.isPinned, isEdit = isEdit, edited = state.edited)
-            when {
-                isEdit -> MarkyMarkdownEditor(
-                    state = body,
-                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 40.dp).focusRequester(bodyFocus),
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                MarkyTitleField(
+                    state = title,
+                    modifier = Modifier
+                        .padding(start = 20.dp, top = 10.dp, end = 20.dp, bottom = 2.dp)
+                        .onFocusChanged { onAction(NoteAction.OnTitleFocusChange(it.isFocused)) },
                 )
-                state.isLoaded && state.document.blocks.isEmpty() -> EmptyPreview(
-                    onStartWritingClick = { onAction(NoteAction.OnModeChange(NoteMode.Edit)) },
-                )
-                else -> MarkdownPreview(
-                    document = state.document,
-                    onChecklistToggle = { onAction(NoteAction.OnChecklistToggle(it)) },
-                    onCopyCode = onCopyCode,
-                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 120.dp),
+                NoteMeta(isPinned = state.isPinned, isEdit = isEdit, edited = state.edited)
+                when {
+                    isEdit -> MarkyMarkdownEditor(
+                        state = body,
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 40.dp).focusRequester(bodyFocus),
+                    )
+                    state.isLoaded && state.document.blocks.isEmpty() -> EmptyPreview(
+                        onStartWritingClick = { onAction(NoteAction.OnModeChange(NoteMode.Edit)) },
+                    )
+                    else -> MarkdownPreview(
+                        document = state.document,
+                        onChecklistToggle = { onAction(NoteAction.OnChecklistToggle(it)) },
+                        onCopyCode = onCopyCode,
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 120.dp),
+                    )
+                }
+            }
+            state.exportFailedTitle?.let { failedTitle ->
+                MarkySnackbar(
+                    text = stringResource(
+                        Res.string.note_export_error,
+                        failedTitle.ifBlank { stringResource(Res.string.note_untitled) },
+                    ),
+                    // designs → `.scr__bottom`: 12 left, 16 right.
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 16.dp, bottom = 16.dp),
                 )
             }
         }
@@ -279,6 +307,12 @@ private fun NoteEmptyPreview() {
 @Composable
 private fun NoteMenuPreview() {
     NotePreviewContent(NoteState(isPinned = true, isMenuOpen = true, edited = RelativeTime.Hours(1)), "Welcome to Marky", PREVIEW_BODY)
+}
+
+@Preview(name = "Export failed", widthDp = 360, heightDp = 760)
+@Composable
+private fun NoteExportFailedPreview() {
+    NotePreviewContent(NoteState(edited = RelativeTime.Hours(1), exportFailedTitle = "Trip to Lisbon"), "Trip to Lisbon", PREVIEW_BODY)
 }
 
 @Preview(name = "Dark · preview", widthDp = 360, heightDp = 1100)

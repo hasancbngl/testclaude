@@ -4,6 +4,7 @@ import androidx.compose.runtime.Stable
 import com.hasancbngl.markdownapp.core.markdown.MarkdownDocument
 import com.hasancbngl.markdownapp.core.presentation.time.RelativeTime
 import com.hasancbngl.markdownapp.feature.editor.domain.format.FormatAction
+import com.hasancbngl.markdownapp.feature.editor.presentation.export.ExportResult
 
 enum class NoteMode { Edit, Preview }
 
@@ -21,6 +22,8 @@ data class NoteState(
     val isMenuOpen: Boolean = false,
     /** Increases each time the text field should take focus (new note, switching to Edit). */
     val bodyFocusRequest: Int = 0,
+    /** The title of the note whose export failed, while that snackbar shows. */
+    val exportFailedTitle: String? = null,
 )
 
 sealed interface NoteAction {
@@ -31,9 +34,15 @@ sealed interface NoteAction {
     data object OnMoreClick : NoteAction
     data object OnMenuDismiss : NoteAction
     data object OnPinClick : NoteAction
+    data object OnExportClick : NoteAction
+    data class OnExportResult(val result: ExportResult) : NoteAction
+    data object OnSnackbarDismiss : NoteAction
 }
 
 sealed interface NoteEvent {
     /** The note doesn't exist (any more); leave the screen. */
     data object NoteGone : NoteEvent
+
+    /** Hand the note, as last saved, to the system exporter. */
+    data class Export(val title: String, val content: String) : NoteEvent
 }

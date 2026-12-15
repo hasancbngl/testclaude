@@ -12,6 +12,7 @@ import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
+import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import com.hasancbngl.markdownapp.core.designsystem.component.MarkdownFormat
 import com.hasancbngl.markdownapp.core.domain.note.Note
@@ -20,11 +21,13 @@ import com.hasancbngl.markdownapp.core.markdown.MdBlock
 import com.hasancbngl.markdownapp.core.presentation.time.NowTicker
 import com.hasancbngl.markdownapp.core.presentation.time.RelativeTime
 import com.hasancbngl.markdownapp.feature.editor.domain.format.FormatAction
+import com.hasancbngl.markdownapp.feature.editor.presentation.export.ExportResult
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -326,6 +329,109 @@ class NoteViewModelTest {
         leave(viewModel(data))
         assertThat(data.deleted).isEmpty()
         assertThat(data.updates).isEmpty()
+    }
+
+    // ---- Export ----
+
+    @Test
+    fun `export hands over the text typed just now and stores the same text`() = runTest {
+        val data = FakeNoteLocalDataSource(listOf(note()))
+        val vm = viewModel(data)
+        vm.events.test {
+            type(vm.title, "Çay ☕ 👍🏽")
+            type(vm.body, "# New\n- [x] done")
+            vm.onAction(NoteAction.OnExportClick)
+            assertThat(awaitItem()).isEqualTo(NoteEvent.Export("Çay ☕ 👍🏽", "# New\n- [x] done"))
+        }
+        assertThat(data.updates.last()).isEqualTo("Çay ☕ 👍🏽" to "# New\n- [x] done")
+    }
+
+    @Test
+    fun `export still goes ahead when saving the text fails`() = runTest {
+        val data = FakeNoteLocalDataSource(listOf(note())).apply { updateError = DataError.Local.DISK_FULL }
+        val vm = viewModel(data)
+        vm.events.test {
+            type(vm.body, "unsaved")
+            vm.onAction(NoteAction.OnExportClick)
+            assertThat(awaitItem()).isEqualTo(NoteEvent.Export("Trip", "unsaved"))
+        }
+    }
+
+    @Test
+    fun `export closes the menu`() = runTest {
+        val vm = viewModel(FakeNoteLocalDataSource(listOf(note())))
+        vm.onAction(NoteAction.OnMoreClick)
+        vm.events.test {
+            vm.onAction(NoteAction.OnExportClick)
+            awaitItem()
+        }
+        assertThat(vm.state.value.isMenuOpen).isFalse()
+    }
+
+    @Test
+    fun `export before the note has loaded exports nothing`() = runTest {
+        val vm = viewModel(FakeNoteLocalDataSource(emptyList()))
+        vm.events.test {
+            assertThat(awaitItem()).isEqualTo(NoteEvent.NoteGone)
+            vm.onAction(NoteAction.OnExportClick)
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `a failed export shows the snackbar for 4 seconds with the note's current title`() = runTest {
+        val vm = viewModel(FakeNoteLocalDataSource(listOf(note())))
+        type(vm.title, "Renamed")
+        vm.onAction(NoteAction.OnExportResult(ExportResult.Failed))
+        assertThat(vm.state.value.exportFailedTitle).isEqualTo("Renamed")
+        advanceTimeBy(3_999.milliseconds)
+        assertThat(vm.state.value.exportFailedTitle).isEqualTo("Renamed")
+        advanceTimeBy(2.milliseconds)
+        assertThat(vm.state.value.exportFailedTitle).isNull()
+    }
+
+    @Test
+    fun `a second failure restarts the 4 seconds`() = runTest {
+        val vm = viewModel(FakeNoteLocalDataSource(listOf(note())))
+        vm.onAction(NoteAction.OnExportResult(ExportResult.Failed))
+        advanceTimeBy(3.seconds)
+        vm.onAction(NoteAction.OnExportResult(ExportResult.Failed))
+        advanceTimeBy(3.seconds)
+        assertThat(vm.state.value.exportFailedTitle).isEqualTo("Trip")
+        advanceTimeBy(1.seconds + 1.milliseconds)
+        assertThat(vm.state.value.exportFailedTitle).isNull()
+    }
+
+    @Test
+    fun `a finished or cancelled export shows no snackbar`() = runTest {
+        val vm = viewModel(FakeNoteLocalDataSource(listOf(note())))
+        listOf(ExportResult.Exported, ExportResult.Cancelled).forEach { result ->
+            vm.onAction(NoteAction.OnExportResult(result))
+            assertThat(vm.state.value.exportFailedTitle, name = "result=$result").isNull()
+        }
+    }
+
+    @Test
+    fun `dismissing hides the snackbar and a stale timeout does not matter`() = runTest {
+        val vm = viewModel(FakeNoteLocalDataSource(listOf(note())))
+        vm.onAction(NoteAction.OnExportResult(ExportResult.Failed))
+        vm.onAction(NoteAction.OnSnackbarDismiss)
+        assertThat(vm.state.value.exportFailedTitle).isNull()
+        advanceTimeBy(2.seconds)
+        vm.onAction(NoteAction.OnExportResult(ExportResult.Failed))
+        advanceTimeBy(3.seconds)
+        assertThat(vm.state.value.exportFailedTitle).isEqualTo("Trip")
+    }
+
+    @Test
+    fun `starting a new export hides the previous failure`() = runTest {
+        val vm = viewModel(FakeNoteLocalDataSource(listOf(note())))
+        vm.onAction(NoteAction.OnExportResult(ExportResult.Failed))
+        vm.events.test {
+            vm.onAction(NoteAction.OnExportClick)
+            awaitItem()
+        }
+        assertThat(vm.state.value.exportFailedTitle).isNull()
     }
 
     @Test
