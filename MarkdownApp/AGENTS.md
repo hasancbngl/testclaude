@@ -97,15 +97,16 @@ iosApp/                        Xcode project / Swift entry point. Hosts MainView
 :core:database                 Room @Database, entities, DAOs, migrations (notes are shared by all features)
 :core:presentation             UiText, ObserveAsEvents, shared UI logic
 :core:designsystem             Theme, tokens, fonts, icons, ALL design components, Markdown node composables
+:core:markdown                 Pure-Kotlin Markdown: JetBrains GFM parser → our document model, plain-text previews
 :feature:notes:{domain,data,presentation}    Notes list, pin, new note, import
 :feature:editor:{domain,data,presentation}   Note screen: edit/preview, toolbar, export, delete
 :feature:search:{domain,data,presentation}   Search screen, ranking, snippets
 ```
 
 **Dependency rules:**
-- `presentation` may depend on its own `domain`, `core:domain`, `core:presentation` and `core:designsystem`.
-- `data` may depend on its own `domain`, `core:domain`, `core:data` and `core:database`.
-- `domain` may depend on `core:domain` only.
+- `presentation` may depend on its own `domain`, `core:domain`, `core:markdown`, `core:presentation` and `core:designsystem`.
+- `data` may depend on its own `domain`, `core:domain`, `core:markdown`, `core:data` and `core:database`.
+- `domain` may depend on `core:domain` and `core:markdown` only.
 - `:composeApp` may depend on everything. `:androidApp` depends on `:composeApp` only.
 - **Features never depend on each other.** Cross-feature navigation uses callbacks. Code needed by 2+ features moves to the matching `core` module.
 
@@ -118,7 +119,7 @@ iosApp/                        Xcode project / Swift entry point. Hosts MainView
 | A domain model or repository interface | `:feature:<name>:domain`, or `:core:domain` if shared |
 | A repository implementation, mapper or data source | `:feature:<name>:data` |
 | A Room entity, DAO or migration | `:core:database` |
-| Markdown parsing/AST logic | `commonMain` of the feature that owns it, or a core module if shared (pure Kotlin, unit-tested) |
+| Markdown parsing/AST logic | `:core:markdown` (pure Kotlin, unit-tested; the only module that uses `org.jetbrains:markdown`) |
 | Platform APIs (file picker, share/export, open URL) | `expect`/`actual` in `androidMain` / `iosMain`, behind a common interface |
 | Routes / nav graph | The feature's `presentation`; wired in `:composeApp` |
 | Koin modules | One per feature layer, assembled in `:composeApp` |
