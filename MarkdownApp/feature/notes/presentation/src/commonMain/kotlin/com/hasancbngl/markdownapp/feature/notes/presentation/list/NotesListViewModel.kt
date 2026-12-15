@@ -12,6 +12,7 @@ import com.hasancbngl.markdownapp.core.presentation.time.relativeTime
 import com.hasancbngl.markdownapp.core.presentation.util.UiText
 import com.hasancbngl.markdownapp.feature.notes.domain.importnote.ImportNote
 import com.hasancbngl.markdownapp.feature.notes.domain.importnote.ImportNoteError
+import com.hasancbngl.markdownapp.feature.notes.domain.samples.SeedSampleNotes
 import com.hasancbngl.markdownapp.feature.notes.presentation.importnote.PickedFile
 import com.hasancbngl.markdownapp.feature.notes.presentation.importnote.toUiText
 import kotlin.time.Duration.Companion.seconds
@@ -23,6 +24,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -33,6 +36,7 @@ import kotlinx.datetime.TimeZone
 class NotesListViewModel(
     private val notes: NoteLocalDataSource,
     private val importNote: ImportNote,
+    private val seedSampleNotes: SeedSampleNotes,
     ticker: NowTicker,
     private val timeZone: TimeZone,
     /** Where note previews are computed (off the main thread in the app). */
@@ -46,7 +50,11 @@ class NotesListViewModel(
     private val _events = Channel<NotesListEvent>()
     val events = _events.receiveAsFlow()
 
-    private val previews = notes.observeNotes()
+    // Sample notes go in before the first emission, so first launch never flashes "No notes yet".
+    private val previews = flow {
+        seedSampleNotes()
+        emitAll(notes.observeNotes())
+    }
         .map { all -> all.map { it.toPreview() } }
         .flowOn(previewDispatcher)
 

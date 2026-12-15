@@ -26,6 +26,9 @@ interface NoteLocalDataSource {
     /** Creates an unpinned note, created and edited now. Returns its new id. */
     suspend fun createNote(title: String, content: String): Result<Long, DataError.Local>
 
+    /** Inserts all [notes] in one transaction, or none of them. */
+    suspend fun insertNotes(notes: List<NoteDraft>): EmptyResult<DataError.Local>
+
     /** Saves an edit and marks the note as edited now. */
     suspend fun updateNote(id: Long, title: String, content: String): EmptyResult<DataError.Local>
 

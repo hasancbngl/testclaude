@@ -1,6 +1,7 @@
 package com.hasancbngl.markdownapp.feature.editor.presentation.note
 
 import com.hasancbngl.markdownapp.core.domain.note.Note
+import com.hasancbngl.markdownapp.core.domain.note.NoteDraft
 import com.hasancbngl.markdownapp.core.domain.note.NoteLocalDataSource
 import com.hasancbngl.markdownapp.core.domain.util.DataError
 import com.hasancbngl.markdownapp.core.domain.util.EmptyResult
@@ -38,6 +39,9 @@ class FakeNoteLocalDataSource(initial: List<Note>) : NoteLocalDataSource {
         note(id)?.let { Result.Success(it) } ?: Result.Error(DataError.Local.NOT_FOUND)
 
     override suspend fun createNote(title: String, content: String): Result<Long, DataError.Local> =
+        Result.Error(DataError.Local.UNKNOWN)
+
+    override suspend fun insertNotes(notes: List<NoteDraft>): EmptyResult<DataError.Local> =
         Result.Error(DataError.Local.UNKNOWN)
 
     override suspend fun updateNote(id: Long, title: String, content: String): EmptyResult<DataError.Local> {

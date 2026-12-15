@@ -11,11 +11,15 @@ import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import com.hasancbngl.markdownapp.core.domain.note.Note
+import com.hasancbngl.markdownapp.core.domain.preferences.FirstLaunchPreferences
 import com.hasancbngl.markdownapp.core.domain.util.DataError
+import com.hasancbngl.markdownapp.core.domain.util.EmptyResult
+import com.hasancbngl.markdownapp.core.domain.util.Result
 import com.hasancbngl.markdownapp.core.presentation.time.NowTicker
 import com.hasancbngl.markdownapp.core.presentation.time.RelativeTime
 import com.hasancbngl.markdownapp.core.presentation.util.UiText
 import com.hasancbngl.markdownapp.feature.notes.domain.importnote.ImportNote
+import com.hasancbngl.markdownapp.feature.notes.domain.samples.SeedSampleNotes
 import com.hasancbngl.markdownapp.feature.notes.presentation.generated.resources.Res
 import com.hasancbngl.markdownapp.feature.notes.presentation.generated.resources.import_error_generic
 import com.hasancbngl.markdownapp.feature.notes.presentation.generated.resources.import_error_not_markdown
@@ -23,6 +27,7 @@ import com.hasancbngl.markdownapp.feature.notes.presentation.importnote.PickedFi
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
@@ -57,9 +62,21 @@ class NotesListViewModelTest {
     private fun note(id: Long, title: String, content: String = "", pinned: Boolean = false, editedAgo: Duration = 1.hours) =
         Note(id, title, content, pinned, createdAt = now - editedAgo, updatedAt = now - editedAgo)
 
-    private fun viewModel(data: FakeNoteLocalDataSource) = NotesListViewModel(
+    /** Sample notes already seeded, unless a test says otherwise. */
+    private class FakePreferences(var seeded: Boolean = true) : FirstLaunchPreferences {
+        override suspend fun areSampleNotesSeeded(): Result<Boolean, DataError.Local> = Result.Success(seeded)
+        override suspend fun setSampleNotesSeeded(): EmptyResult<DataError.Local> {
+            seeded = true
+            return Result.Success(Unit)
+        }
+    }
+
+    private fun viewModel(data: FakeNoteLocalDataSource, preferences: FakePreferences = FakePreferences()) = NotesListViewModel(
         notes = data,
         importNote = ImportNote(data),
+        seedSampleNotes = SeedSampleNotes(data, preferences, object : Clock {
+            override fun now() = now
+        }),
         ticker = NowTicker { clock },
         timeZone = TimeZone.UTC,
         previewDispatcher = dispatcher,
@@ -75,6 +92,16 @@ class NotesListViewModelTest {
         val vm = viewModel(FakeNoteLocalDataSource())
         assertThat(vm.state.value.isLoading).isTrue()
         assertThat(vm.state.value.isEmpty).isFalse()
+    }
+
+    @Test
+    fun `on first launch the list opens with the sample notes and never shows the empty state`() = runTest {
+        val vm = viewModel(FakeNoteLocalDataSource(), FakePreferences(seeded = false))
+        val seen = mutableListOf<NotesListState>()
+        backgroundScope.launch(dispatcher) { vm.state.collect { seen += it } }
+        assertThat(seen.none { it.isEmpty }).isTrue()
+        assertThat(seen.last().pinned.map { it.title }).containsExactly("Welcome to Marky", "To-do")
+        assertThat(seen.last().recent).hasSize(6)
     }
 
     @Test

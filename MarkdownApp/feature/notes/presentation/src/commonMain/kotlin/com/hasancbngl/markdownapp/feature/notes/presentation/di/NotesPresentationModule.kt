@@ -12,6 +12,7 @@ val notesPresentationModule = module {
         NotesListViewModel(
             notes = get(),
             importNote = get(),
+            seedSampleNotes = get(),
             ticker = get(),
             timeZone = TimeZone.currentSystemDefault(),
             previewDispatcher = Dispatchers.Default,

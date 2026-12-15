@@ -1,6 +1,7 @@
 package com.hasancbngl.markdownapp.feature.notes.domain.importnote
 
 import com.hasancbngl.markdownapp.core.domain.note.Note
+import com.hasancbngl.markdownapp.core.domain.note.NoteDraft
 import com.hasancbngl.markdownapp.core.domain.note.NoteLocalDataSource
 import com.hasancbngl.markdownapp.core.domain.util.DataError
 import com.hasancbngl.markdownapp.core.domain.util.EmptyResult
@@ -20,6 +21,11 @@ class FakeNoteLocalDataSource : NoteLocalDataSource {
     var createError: DataError.Local? = null
 
     val storedNotes: List<Note> get() = notes.value
+
+    /** Removes a note directly, as if the user had deleted it. */
+    fun forceDelete(id: Long) {
+        notes.value = notes.value.filterNot { it.id == id }
+    }
 
     override fun observeNotes(): Flow<List<Note>> = notes
 
@@ -43,6 +49,16 @@ class FakeNoteLocalDataSource : NoteLocalDataSource {
             updatedAt = now,
         )
         return Result.Success(id)
+    }
+
+    var insertError: DataError.Local? = null
+
+    override suspend fun insertNotes(notes: List<NoteDraft>): EmptyResult<DataError.Local> {
+        insertError?.let { return Result.Error(it) }
+        this.notes.value += notes.map {
+            Note(nextId++, it.title, it.content, it.isPinned, it.createdAt, it.updatedAt)
+        }
+        return Result.Success(Unit)
     }
 
     override suspend fun updateNote(id: Long, title: String, content: String): EmptyResult<DataError.Local> =

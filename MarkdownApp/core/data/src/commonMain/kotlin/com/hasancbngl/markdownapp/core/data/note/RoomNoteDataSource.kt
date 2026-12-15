@@ -5,6 +5,7 @@ import com.hasancbngl.markdownapp.core.database.dao.NoteDao
 import com.hasancbngl.markdownapp.core.database.dao.searchNotes
 import com.hasancbngl.markdownapp.core.database.entity.NoteEntity
 import com.hasancbngl.markdownapp.core.domain.note.Note
+import com.hasancbngl.markdownapp.core.domain.note.NoteDraft
 import com.hasancbngl.markdownapp.core.domain.note.NoteLocalDataSource
 import com.hasancbngl.markdownapp.core.domain.util.DataError
 import com.hasancbngl.markdownapp.core.domain.util.EmptyResult
@@ -49,6 +50,21 @@ class RoomNoteDataSource(
             )
         )
         Result.Success(id)
+    }
+
+    override suspend fun insertNotes(notes: List<NoteDraft>): EmptyResult<DataError.Local> = safeDatabaseCall {
+        noteDao.insertNotes(
+            notes.map {
+                NoteEntity(
+                    title = it.title,
+                    content = it.content,
+                    isPinned = it.isPinned,
+                    createdAt = it.createdAt.toEpochMilliseconds(),
+                    updatedAt = it.updatedAt.toEpochMilliseconds(),
+                )
+            },
+        )
+        Result.Success(Unit)
     }
 
     override suspend fun updateNote(

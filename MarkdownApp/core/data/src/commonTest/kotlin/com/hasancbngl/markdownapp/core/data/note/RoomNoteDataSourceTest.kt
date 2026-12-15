@@ -10,6 +10,7 @@ import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
 import com.hasancbngl.markdownapp.core.database.entity.NoteEntity
 import com.hasancbngl.markdownapp.core.domain.note.Note
+import com.hasancbngl.markdownapp.core.domain.note.NoteDraft
 import com.hasancbngl.markdownapp.core.domain.util.DataError
 import com.hasancbngl.markdownapp.core.domain.util.Result
 import kotlinx.coroutines.CancellationException
@@ -207,6 +208,35 @@ class RoomNoteDataSourceTest {
 
         assertThat(dao.ftsExpressions).containsExactly("\"shop*\" \"list*\"")
         assertThat(result.map { it.id }).containsExactly(3L, 5L)
+    }
+
+    @Test
+    fun `insertNotes keeps the given pins and times instead of the clock`() = runTest {
+        val edited = Instant.fromEpochMilliseconds(1_600_000_000_000)
+        val result = dataSource.insertNotes(
+            listOf(
+                NoteDraft("Welcome", "**hi**", isPinned = true, createdAt = edited, updatedAt = edited),
+                NoteDraft("Gift ideas", "- Mum", isPinned = false, createdAt = created, updatedAt = later),
+            ),
+        )
+
+        assertThat(result).isEqualTo(Result.Success(Unit))
+        val stored = dataSource.observeNotes().first()
+        assertThat(stored.map { Triple(it.title, it.isPinned, it.updatedAt) }).containsExactly(
+            Triple("Welcome", true, edited),
+            Triple("Gift ideas", false, later),
+        )
+    }
+
+    @Test
+    fun `a failed insertNotes reports an error and inserts nothing`() = runTest {
+        dao.failure = IllegalStateException("database closed")
+
+        val result = dataSource.insertNotes(listOf(NoteDraft("a", "b", false, created, created)))
+
+        assertThat(result).isEqualTo(Result.Error(DataError.Local.UNKNOWN))
+        dao.failure = null
+        assertThat(dataSource.observeNotes().first()).isEmpty()
     }
 
     private fun entity(id: Long, updatedAt: Long = 0) = NoteEntity(

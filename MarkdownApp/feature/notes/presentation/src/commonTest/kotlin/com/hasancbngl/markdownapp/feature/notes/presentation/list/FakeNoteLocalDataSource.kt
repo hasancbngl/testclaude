@@ -1,6 +1,7 @@
 package com.hasancbngl.markdownapp.feature.notes.presentation.list
 
 import com.hasancbngl.markdownapp.core.domain.note.Note
+import com.hasancbngl.markdownapp.core.domain.note.NoteDraft
 import com.hasancbngl.markdownapp.core.domain.note.NoteLocalDataSource
 import com.hasancbngl.markdownapp.core.domain.util.DataError
 import com.hasancbngl.markdownapp.core.domain.util.EmptyResult
@@ -44,6 +45,13 @@ class FakeNoteLocalDataSource(initial: List<Note> = emptyList()) : NoteLocalData
         val id = nextId++
         notes.value += Note(id, title, content, isPinned = false, createdAt = now, updatedAt = now)
         return Result.Success(id)
+    }
+
+    override suspend fun insertNotes(notes: List<NoteDraft>): EmptyResult<DataError.Local> {
+        this.notes.value += notes.map {
+            Note(nextId++, it.title, it.content, it.isPinned, it.createdAt, it.updatedAt)
+        }
+        return Result.Success(Unit)
     }
 
     override suspend fun updateNote(id: Long, title: String, content: String): EmptyResult<DataError.Local> =
