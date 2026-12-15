@@ -63,8 +63,12 @@ class NotesListViewModelTest {
         Note(id, title, content, pinned, createdAt = now - editedAgo, updatedAt = now - editedAgo)
 
     /** Sample notes already seeded, unless a test says otherwise. */
-    private class FakePreferences(var seeded: Boolean = true) : FirstLaunchPreferences {
-        override suspend fun areSampleNotesSeeded(): Result<Boolean, DataError.Local> = Result.Success(seeded)
+    private class FakePreferences(var seeded: Boolean = true, val suspendOnRead: Boolean = false) : FirstLaunchPreferences {
+        override suspend fun areSampleNotesSeeded(): Result<Boolean, DataError.Local> {
+            // Real DataStore reads suspend on I/O, letting other collectors start meanwhile.
+            if (suspendOnRead) kotlinx.coroutines.yield()
+            return Result.Success(seeded)
+        }
         override suspend fun setSampleNotesSeeded(): EmptyResult<DataError.Local> {
             seeded = true
             return Result.Success(Unit)
@@ -102,6 +106,28 @@ class NotesListViewModelTest {
         assertThat(seen.none { it.isEmpty }).isTrue()
         assertThat(seen.last().pinned.map { it.title }).containsExactly("Welcome to Marky", "To-do")
         assertThat(seen.last().recent).hasSize(6)
+    }
+
+    @Test
+    fun `seeded notes show their designed age even though seeding takes time`() = runTest {
+        var current = now
+        val data = FakeNoteLocalDataSource()
+        val vm = NotesListViewModel(
+            notes = data,
+            importNote = ImportNote(data),
+            // Reading the clock to seed takes a second; the ticker reads the time when subscribed.
+            seedSampleNotes = SeedSampleNotes(data, FakePreferences(seeded = false, suspendOnRead = true), object : Clock {
+                override fun now(): Instant {
+                    current += 1.seconds
+                    return current
+                }
+            }),
+            ticker = NowTicker { kotlinx.coroutines.flow.flow { emit(current) } },
+            timeZone = TimeZone.UTC,
+            previewDispatcher = dispatcher,
+        )
+        subscribe(vm)
+        assertThat(vm.state.value.pinned.first().edited).isEqualTo(RelativeTime.Minutes(2))
     }
 
     @Test

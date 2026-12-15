@@ -50,21 +50,24 @@ class NotesListViewModel(
     private val _events = Channel<NotesListEvent>()
     val events = _events.receiveAsFlow()
 
-    // Sample notes go in before the first emission, so first launch never flashes "No notes yet".
-    private val previews = flow {
-        seedSampleNotes()
-        emitAll(notes.observeNotes())
-    }
+    private val previews = notes.observeNotes()
         .map { all -> all.map { it.toPreview() } }
         .flowOn(previewDispatcher)
 
-    val state = combine(previews, ticker.ticks(), importError) { all, now, error ->
-        val (pinned, recent) = all.partition { it.isPinned }
-        NotesListState(
-            pinned = pinned.map { it.toCardUi(now) },
-            recent = recent.map { it.toCardUi(now) },
-            isLoading = false,
-            importError = error,
+    // Sample notes go in before anything is observed: first launch never flashes "No notes
+    // yet", and the first tick is never older than the seeded edit times ("2m ago", not "1m").
+    val state = flow {
+        seedSampleNotes()
+        emitAll(
+            combine(previews, ticker.ticks(), importError) { all, now, error ->
+                val (pinned, recent) = all.partition { it.isPinned }
+                NotesListState(
+                    pinned = pinned.map { it.toCardUi(now) },
+                    recent = recent.map { it.toCardUi(now) },
+                    isLoading = false,
+                    importError = error,
+                )
+            },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NotesListState())
 
